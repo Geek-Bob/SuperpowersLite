@@ -4,7 +4,7 @@
 **当前上游：** superpowers **v7.0.2**（2026-11-03；2026-12-07 `git ls-remote --tags` 核实为最新）
 **Lite 版本：** `7.0.2-l1`（6.4.1 系列：l1=四轮对比修复+完备性证明；l2=插件市场结构；l3=语言分层，对照层回退英文；l4=审查收敛 + 文档审计合并。7.0.2 系列：l1=同步四个上游版本 + hooks 安全修复）
 **上次同步：** 2026-12-07（v6.4.1 → v7.0.2，跨 v6.4.2 / v7.0.0 / v7.0.1 / v7.0.2）· 上次 2026-09-23（v5.1.0 → v6.4.1）
-**发版：** v6.4.1-l1（commit 2a7e5a1）· v6.4.1-l2（commit 2106fce）· v6.4.1-l3（commit 6b1f904）· v7.0.2-l1（commit 6a73f77）· v7.0.2-l1（commit 待回填）——历史轮次见文末索引
+**发版：** v6.4.1-l1（commit 2a7e5a1）· v6.4.1-l2（commit 2106fce）· v6.4.1-l3（commit 6b1f904）· v7.0.2-l1（commit 6a73f77）· v7.0.2-l1（commit f06fef5）——历史轮次见文末索引
 
 上游每个版本的变更都记在官方 `RELEASE-NOTES.md`。**同步时先读它**，不必重跑全量 diff。
 
@@ -299,4 +299,4 @@ skills/：官方 80 文件 → Lite 25（**删 57 / 共有 23 / 新增 2**）；
 | 审查收敛与瘦身轮 | 2026-09-30 | 斩断审查-修复死循环：完整审查只跑一轮 → ONE fix → **逐条核对**（已修/判不成立/延后），核对表输出形状封死「再报新问题」入口，仅本次修复引入的可指认缺陷开第二轮（上限 2）；**结论冲突上呈用户，不自动改反**。spec 两场审计合并为一次（删孤儿模板）；计划审查改派子代理（`plan-document-reviewer-prompt.md`）。三技能瘦身：brainstorming 271→157、writing-plans 297→238、SDD 143→146（含新增收敛条款） | 8abc117 / fd19773 |
 | finishing 对照层归并 | 2026-09-30 | finishing-a-development-branch **整文件复用官方原文**（diff 205→0），对照层 5→6 个；`tests/smoke.sh` 第 4 类英文清单纳入 finishing；台账基线表四次刷新 + 文件层计数校正（「修改 21」实为 20，「逐字相同」9→10） | 9394d60（**当日做完未提交，2026-12-07 随第一批入库**） |
 | 同名并存根治 | 2026-12-07 | 官方 superpowers 10-22 被装回（v7.0.0）与 Lite 并存。查明 `uninstall` 会删掉 `enabledPlugins` 条目而非留 `false`；根治顺序 disable → uninstall → 显式写 `false` 墓碑，Lite 显式设 `true` | 0f00f48 |
-| v6.4.1 → v7.0.2 同步 | 2026-12-07 | 跨 4 个上游版本。**第一批**：hooks 三件换官方（安全洞 + Windows 兼容 + 失败可见）、awk→cut、secret 示例、压力场景移出 skills/ + smoke 第 5 类断言。**第二批**：计划审查撤回到作者自审（推翻 09-30 裁决）+ 删模板、builder 视角纳入自审第 8 维、步骤判据「恰好一个合理实现」、Proportion 自审、问问题纪律、`.gitignore` 只在不存在时创建。**拒绝**：SDD 拆 references/（瘦身已达标 <20k）、每任务五轮 loop、删 CLAUDE.md（Lite 无 AGENTS.md）。基线表与文件层对 v7.0.2 全量重测 | 9394d60 / 待回填 |
+| v6.4.1 → v7.0.2 同步 | 2026-12-07 | 跨 4 个上游版本。**第一批**：hooks 三件换官方（安全洞 + Windows 兼容 + 失败可见）、awk→cut、secret 示例、压力场景移出 skills/ + smoke 第 5 类断言。**第二批**：计划审查撤回到作者自审（推翻 09-30 裁决）+ 删模板、builder 视角纳入自审第 8 维、步骤判据「恰好一个合理实现」、Proportion 自审、问问题纪律、`.gitignore` 只在不存在时创建。**拒绝**：SDD 拆 references/（瘦身已达标 <20k）、每任务五轮 loop、删 CLAUDE.md（Lite 无 AGENTS.md）。基线表与文件层对 v7.0.2 全量重测 | 9394d60 / 3b07ed8 / f06fef5 |
