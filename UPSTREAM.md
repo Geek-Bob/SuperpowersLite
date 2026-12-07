@@ -1,10 +1,10 @@
 # 上游跟踪台账
 
 **Fork 点：** superpowers **v5.1.0**（2026-04-30）
-**当前上游：** superpowers **v6.4.1**（2026-09-19T00:31Z，2026-09-24 四路交叉核实仍为最新）
-**Lite 版本：** `6.4.1-l4`（l1=四轮对比修复+完备性证明；l2=插件市场结构；l3=语言分层，对照层回退英文；l4=审查收敛 + 文档审计合并）
-**上次同步：** 2026-09-23（v5.1.0 → v6.4.1）· 同日二次复核
-**发版：** v6.4.1-l1（commit 2a7e5a1）· v6.4.1-l2（commit 2106fce）· v6.4.1-l3（commit 6b1f904）· v6.4.1-l4（commit 6a73f77）——历史轮次见文末索引
+**当前上游：** superpowers **v7.0.2**（2026-11-03；2026-12-07 `git ls-remote --tags` 核实为最新）
+**Lite 版本：** `7.0.2-l1`（6.4.1 系列：l1=四轮对比修复+完备性证明；l2=插件市场结构；l3=语言分层，对照层回退英文；l4=审查收敛 + 文档审计合并。7.0.2 系列：l1=同步四个上游版本 + hooks 安全修复）
+**上次同步：** 2026-12-07（v6.4.1 → v7.0.2，跨 v6.4.2 / v7.0.0 / v7.0.1 / v7.0.2）· 上次 2026-09-23（v5.1.0 → v6.4.1）
+**发版：** v6.4.1-l1（commit 2a7e5a1）· v6.4.1-l2（commit 2106fce）· v6.4.1-l3（commit 6b1f904）· v6.4.1-l4（commit 6a73f77）· v7.0.2-l1（commit 待回填）——历史轮次见文末索引
 
 上游每个版本的变更都记在官方 `RELEASE-NOTES.md`。**同步时先读它**，不必重跑全量 diff。
 
@@ -59,6 +59,16 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | 每次派发声明模型 | 6.0.0 | SDD | 缺省继承会话模型 = 静默击穿分档 |
 | 审查员用 `file:line` 举证 | 6.0.0 | spec-reviewer-prompt | |
 | `writing-good-tests.md` 替代 `testing-anti-patterns.md` | 6.2.0 | TDD（Lite 重写 66 行） | |
+| **hooks 三件安全与兼容修复** | 7.0.0–7.0.2 | `hooks/`（字节级换官方） | `run-hook.cmd` 修**当前目录 `bash.cmd`/`where.bat` 劫持**（仓库可植入、session start 触发）、per-user Git 支持、过滤 WSL launcher、传递 ERRORLEVEL（原来失败也报成功）；`session-start` 零子进程 + 无 bash 时 fallback；`hooks.json` 加 powershell 形式（Copilot on Windows）。安全洞优先，零本地化语义——官方仍读 `skills/using-superpowers/SKILL.md`，Lite 中文 bootstrap 直接生效 |
+| **`awk '{print $1}'` → `cut -d' ' -f1`** | 7.0.0 | requesting-code-review | Claude Code 把 skill body 里的 `$1` 替换成参数词，带参数调用时 base-SHA 命令即废 |
+| **调试示例不再打印 secret 值** | 7.0.0 | systematic-debugging | `${IDENTITY:+SET}` 与 `env \| grep IDENTITY` 都把签名身份值回显进日志；改为只报是否设置 |
+| **压力测试场景移出 `skills/`** | 7.0.2 | `tests/systematic-debugging/pressure-scenarios/` | CREATION-LOG + 4 个 test-* 开头是「This is a real scenario. You must choose and act」，agent 中途检索到会当成真任务。smoke 增第 5 类断言守住（已做灵敏度验证） |
+| **步骤合格判据：恰好一个合理实现** | 6.4.2 | writing-plans | 「无歧义，不是完备」比时间估算更本质：测试步给名+断言、代码步给签名+文件+spec 值（body 由实现者写）、验证步给命令+通过输出、跨任务引用走 Produces/Consumes |
+| **篇幅比例自审（Proportion）** | 6.4.2 | writing-plans | 计划几倍长于 spec 就是代码转录——直接钉住 Lite「计划是契约不是代码副本」的核心 |
+| **问问题纪律** | 7.0.2 | brainstorming | 只在答案会改变构建内容、且现有材料没回答时才问；没说 why 先问 why；有可命名的选择给选项+推荐；不问流程问题。官方实测 filler questions 41→23 |
+| **`.superpowers/sdd/.gitignore` 只在不存在时创建** | 7.0.0 | SDD | 每次覆盖会毁掉仓库自己提交的版本（例如要跟踪某些产出） |
+| **实现者视角纳入自审第 8 维** | 7.0.0 | brainstorming | 官方派 fresh 子代理拿 builder 视角；Lite 用「换身份重读」覆盖——作者握有全部讨论上下文，换视角比换人便宜。**部分采纳：要视角，不要派发** |
+| **计划审查改回作者自审** | 6.4.2 | writing-plans | 官方明写 "not a subagent dispatch" + "fix and move on" 并删了模板。**推翻 Lite 2026-09-30 的「计划侧派子代理」裁决**；DAG 机械约束（依赖环 / 文件冲突 / Task 引用）改为自审里的机械核对步骤——机械可验的不该花一次派发 |
 | **finishing 整体复用官方原文**（含平台中立 PR 创建 + 基线分支防护） | 6.4.1 | `finishing-a-development-branch/SKILL.md` | diff 205→0 归入对照层，消灭维护面（判据 4）；官方正文已覆盖 Lite 两条独有合理化条目，且多一条 Lite 缺失的基线防护。**代价：** 放弃该文件中文化、吊销「硬编码 `gh`」裁定——核销明细见基线表末段 |
 
 ### 已拒绝
@@ -79,6 +89,10 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | **Kimi/Pi/Antigravity/Devin/Hermes/Grok/OpenCode/Muse/Qwen 平台** | 6.0.0–6.4.1 | Lite 只支持 Codex/Copilot/Gemini 三平台 | 少数平台用户不可用 |
 | **`spec-document-reviewer-prompt.md`**（设计文档审查员模板） | — | **用户裁决删除**（2026-09-30）。设计文档审计改为作者一次自审（占位符 / 内部一致性 / 范围 / 歧义 / YAGNI / 完整性 / 需求一致性），不派子代理；该模板在 `skills/` 内本就零引用（官方与 Lite 两边都是孤儿） | 无——自审清单已覆盖其全部检查项 |
 | **pre-flight 预检** | 6.0.0 | 上移至 writing-plans DAG——依赖在分层时已解析 | 无 |
+| **SDD 拆 7 个 `references/`**（抗压缩） | 7.0.1 | 官方为防 Claude Code 压缩后重附技能截断在 20,000 字符而拆（fix-loop / final-review / handling-reports / resuming / preflight / batching / cannot-verify）。**Lite 瘦身已达标**：实测最大 writing-plans 14,767 / SDD 14,359 / brainstorming 14,141 bytes，全 <20,000，且少 7 个维护面 | 无 |
+| **每任务五轮 fix loop** | 7.0.1–7.0.2 | Lite 早已拒绝任务级审查；整体审查已改「一轮 + 逐条核对 + 冲突上呈（上限 2）」。官方 v7.0.1 报告的「压缩丢了五轮上限、一个任务跑 18 轮修复」正是每任务循环失控——Lite 结构上没有这个循环 | 无 |
+| **删 `CLAUDE.md`（改读 AGENTS.md）** | 6.4.2 | 官方理由是「Claude Code 只在没有 CLAUDE.md 时读 AGENTS.md，留着会遮住真指南」。**Lite 没有 AGENTS.md**（不接管），该理由不适用；Lite 的 CLAUDE.md 是 28 行项目指引，删了会丢硬约束 | 无 |
+| **`plan-document-reviewer-prompt.md`** | 6.4.2 | 官方删除（"Nothing referenced it"）。Lite 2026-09-30 曾接回并派子代理，2026-12-07 撤回并删除——见「已采纳」末行 | 无 |
 
 ### 已独立同构（双方各自走到同一设计，无需动作）
 
@@ -91,6 +105,11 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | plan-scoped workspace / review-package range 守卫 | 规则级承接 |
 | 全库压缩运动 | fork 时已删（Lite 天然更简） |
 | writing-good-tests | Lite 重写版（66 行 vs 官方 198） |
+| **三档工作量分类** | 官方 v7.0.0「quick clear task / small change in chat / design document」= Lite 的 Spike / Bounded / Architectural（fork 前自研，官方晚半年走到同一处） |
+| **计划记录决策而非代码转录** | 官方 v6.4.2 的核心改动 = Lite 的核心差异。官方实测计划耗时降至 1/4、token 降至 1/3、9/9 通过缺陷探针；**Lite 更严**——官方仍允许签名 + 算法 body，Lite 步骤只写测试描述与验收标准 |
+| **审计一轮、修完继续** | 官方 v6.4.2 writing-plans「fix them inline. No need to re-review」+ v7.0.0 builder check「That's the only round of questions」= Lite 2026-09-30 的收敛哲学 |
+| **未闭合代码围栏防护** | 官方 v7.0.2 修 task-brief 把 177 行任务读成 1,159 行；Lite 零脚本，用规则覆盖（「计划含代码围栏时先确认命中行不在围栏内」） |
+| **技能抗压缩** | 官方 v7.0.1 拆 references/ + 加 20,000 bytes 测试；Lite 用瘦身达标（全库最大 14,767 bytes），两条路同一目标 |
 
 ---
 
@@ -136,7 +155,7 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | `## Verification` 并入 §4 | 无损合并 |
 | 删 Pre-flight 改由 writing-plans DAG 表承接 | 好的简化 |
 | `Common Rationalizations` → 红线（writing-skills 删除前） | 好的简化 |
-| 文档自审不派子代理（方法论议题） | **spec 侧维持**——自审输入是「自己刚写的文档」已在上下文中，不产生新污染，派子代理要从零再读一遍（2026-09-30 进一步合并为一次审计）；**plan 侧推翻**（2026-09-30 用户裁决）——计划有客观结构面（依赖图环、文件冲突、Task 引用）可由外部审查员独立验，且作者写长计划时容易漏依赖，改派子代理 |
+| 文档自审不派子代理（方法论议题） | **两侧都维持自审**。spec 侧：自审输入是「自己刚写的文档」已在上下文中，不产生新污染（2026-09-30 合并为一次审计，2026-12-07 加实现者视角第 8 维）。plan 侧：2026-09-30 曾裁决改派子代理，**2026-12-07 撤回**——官方 v6.4.2 明写 "not a subagent dispatch" 并删了模板；DAG 机械约束（依赖环 / 文件冲突 / Task 引用）改为自审里的机械核对步骤，机械可验的不该花一次派发 |
 | 外部记忆（NOTES.md / ledger 议题） | 维持计划文件承担（checkbox + Rulings 区）——复用已在工件，避免第二真相源 |
 | 判据排序议题（质量优先 15× token 换 +90%） | 维持「减少流程 > 减少 token > 高质量」——论文基线是无外部记忆的单 agent，Lite 已用指针化+报告契约吃掉大部分污染 |
 | `requesting-code-review` 的 `## 与工作流的集成` | Lite 独有，非冗余 |
@@ -191,32 +210,34 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 2. 逐条对照本台账：已在「已采纳 / 已拒绝 / 已同构」→ 跳过；新条目 → 列入「待裁决」
 3. 对待裁决项按**判据**逐条裁决，把结论与原因追加到对应表格
 4. 更新文首的「当前上游」与「上次同步」
-5. 若官方改动触及 Lite 已改造的技能，需额外 diff 该技能的**正文**，不只看 release notes——13 个 SKILL.md 分两档（见下方基线表）：**7 个远 divergence**（翻译交织 / 重写，重译落位）+ **6 个对照层**（diff 0–15，英文逐字或小改，可直接套官方 patch）。对照层请**只做行级比对、勿整文件回滚**——它们各自带着 0–2 处有意保留的实质改造（见基线表 drift 清单）
+5. 若官方改动触及 Lite 已改造的技能，需额外 diff 该技能的**正文**，不只看 release notes——13 个 SKILL.md 分两档（见下方基线表）：**7 个远 divergence**（翻译交织 / 重写，重译落位）+ **6 个对照层**（diff 0–15，英文逐字或小改，可直接套官方 patch）。对照层请**只做行级比对、勿整文件回滚**——它们各自带着 0–2 处有意保留的实质改造（见基线表 drift 清单）。**另查字节数**：任何 SKILL.md ≥20,000 bytes 会在 Claude Code 压缩后丢失尾部（官方 v7.0.1 实测有 SDD 因此丢了轮次上限）
 6. **别漏元技能。** `writing-skills` 曾在 2026-09-23 同步中被漏掉——它是技能的文件来源技能（2026-09-24 已由用户删除，本条仅作历史记录，防的是「同类元层文件被漏」这个模式）
 
 ---
 
-## 文件层总览（2026-09-30 对照官方 v6.4.1 实测）
+## 文件层总览（2026-12-07 对照官方 v7.0.2 实测）
 
-skills/：官方 75 文件 → Lite 31（**删 46 / 共有 29 / 新增 2**）；另有顶层新增 5 文件、hooks 三件原样拷贝（字节级一致）。
+skills/：官方 80 文件 → Lite 25（**删 57 / 共有 23 / 新增 2**）；另有顶层新增 5 文件、hooks 三件与 v7.0.2 字节级一致。
 
 | 类 | 数 | 明细 |
 |---|---:|---|
-| 删除 | 46 | 视觉伴侣 6（无鉴权洞）· diagnosing-superpowers 整技能 20 · EP 脚本 2（task-start/task-done）· SDD 脚本 3 + 任务级模板 2 · 平台映射 5（antigravity/claude-code/hermes/muse/pi）· writing-skills 整技能 7（用户删除）· `spec-document-reviewer-prompt.md` 1（用户删除，孤儿模板）——裁决见「已拒绝」 |
+| 删除 | 57 | diagnosing-superpowers 整技能 20 · writing-skills 整技能 10 · SDD 13（脚本 4 + 任务级模板 2 + `references/` 7）· brainstorming 7（视觉伴侣 6 + `builder-check-prompt.md` 1）· 平台映射 5（antigravity/claude-code/hermes/muse/pi）· EP 脚本 2（task-start/task-done）——裁决见「已拒绝」 |
 | 新增（skills） | 2 | `diagram-driven-design.md` · `spec-reviewer-prompt.md`（曾有的 `copilot-tools.md` 是 Lite 独有、非官方文件，2026-09-28 已删并内联） |
 | 新增（顶层） | 5 | `UPSTREAM.md` · `README.en.md` · `NOTICE.md` · `.claude-plugin/` 两件（plugin.json + marketplace.json） |
-| 修改 | 19 | 全部为 SKILL.md / 模板文件，diff 明细见下方「技能贴近度基线」 |
-| 逐字相同 | 10 | systematic-debugging 附属文件 9 + finishing SKILL.md 1（2026-09-30 整体复用官方） |
-| hooks | 3 | `hooks.json` / `run-hook.cmd` / `session-start` 原样拷贝，注入器读 Lite 中文 bootstrap |
-| 官方顶层不接管 | — | tests/ · scripts/ · AGENTS.md · package.json · index.js · gemini-extension.json · assets/ · docs/（官方为移植文档）· CODE_OF_CONDUCT.md · RELEASE-NOTES.md（以官方 git tag 对照即可） |
+| 修改 | 18 | 全部为 SKILL.md / 模板文件，diff 明细见下方「技能贴近度基线」 |
+| 逐字相同 | 5 | finishing SKILL.md + systematic-debugging 附属 4（`condition-based-waiting.md` / `-example.ts` / `defense-in-depth.md` / `root-cause-tracing.md`） |
+| hooks | 3 | `hooks.json` / `run-hook.cmd` / `session-start` 与官方 v7.0.2 **字节级一致**（2026-12-07 换新版，含安全修复），注入器读 Lite 中文 bootstrap |
+| 官方顶层不接管 | — | tests/（Lite 只取 systematic-debugging 压力场景 5 件）· scripts/ · AGENTS.md · package.json · index.js · gemini-extension.json · assets/ · docs/ · CODE_OF_CONDUCT.md · RELEASE-NOTES.md（以官方 git tag 对照即可） |
+
+**两处「删除」其实是同构而非拒绝：** 压力测试场景 5 件官方 v7.0.2 也移到了 `tests/systematic-debugging/pressure-scenarios/`（Lite 同路径）；`plan-document-reviewer-prompt.md` 与 `spec-document-reviewer-prompt.md` 官方也已删——两侧同向，不计入分歧。
 
 顶层另有两处**重写**而非新增：`CLAUDE.md`（官方贡献者指南 → Lite 28 行项目指引）、`README.md`（中文重写 + Mermaid 工作流图）；`LICENSE` 与官方逐字相同。
 
 ---
 
-## 技能贴近度基线（2026-09-30 四次刷新，下次同步后更新）
+## 技能贴近度基线（2026-12-07 对 v7.0.2 全量重测，下次同步后更新）
 
-归一化行尾后 diff（官方 v6.4.1 → Lite），变更行计数 `diff | grep -c '^[<>]'`，官方快照 `superpowers-main/`。**语言列**（CLAUDE.md 硬约束 1）：英=对照层，同步可直接套 / 小改；中=改造层，重译落位：
+归一化行尾后 diff（官方 **v7.0.2** → Lite），变更行计数 `diff | grep -c '^[<>]'`。**语言列**（CLAUDE.md 硬约束 1）：英=对照层，同步可直接套 / 小改；中=改造层，重译落位：
 
 | 技能 | diff 行 | 分级 | 形态 | 语言 | 预计动作 |
 |---|---:|---|---|---|---|
@@ -228,11 +249,13 @@ skills/：官方 75 文件 → Lite 31（**删 46 / 共有 29 / 新增 2**）；
 | using-git-worktrees | 15 | 贴近 | 英文 + house form 表 | 英 | 小改 |
 | using-superpowers | 90 | 远 | 翻译交织 | 中 | 重译落位 |
 | requesting-code-review | 136 | 远 | 翻译交织 | 中 | 重译落位 |
+| writing-plans | 311 | 远 | 翻译交织 | 中 | 重译落位 |
 | test-driven-development | 340 | 远 | 翻译交织 | 中 | 重译落位 |
-| writing-plans | 292 | 远 | 翻译交织 | 中 | 重译落位 |
-| brainstorming | 408 | 远 | 翻译交织 | 中 | 重译落位 |
-| executing-plans | 479 | 远 | 全文重写 | 中 | 设计级移植 |
-| subagent-driven-development | 690 | 远 | 设计级重写 | 中 | 设计级移植 |
+| executing-plans | 441 | 远 | 全文重写 | 中 | 设计级移植 |
+| brainstorming | 452 | 远 | 翻译交织 | 中 | 重译落位 |
+| subagent-driven-development | 465 | 远 | 设计级重写 | 中 | 设计级移植 |
+
+**字节数红线（官方 v7.0.1 新增约束）：** Claude Code 压缩后重附技能时截断在 20,000 字符，超出部分整会话丢失。实测 Lite 全库最大 writing-plans 14,767 / SDD 14,359 / brainstorming 14,141 bytes，**全部低于红线**——这是拒绝官方「拆 references/」方案的依据。
 
 **2026-09-28 语言分层裁决（收回当日上午的「全文中文化」决策）：** 测试夹具与 diff≤60 的对照层一律英文——保住「直接套 / 小改」的同步能力；diff≥84 的改造层用简体中文——对照性本就靠人读两份文档，翻译不额外损失。清单与检测是 `tests/smoke.sh` 第 4 类断言（权威源）。5 文件（verification / systematic / dispatching / receiving / worktrees）回退英文，「贴近」档从 0 恢复到 5 个；回退时以英文形态保留了两处 Match the Form 实质改造（receiving 的正向配方、worktrees 的 house form 表），未走 `git checkout` 整文件回滚。
 
@@ -274,4 +297,6 @@ skills/：官方 75 文件 → Lite 31（**删 46 / 共有 29 / 新增 2**）；
 | 待办清算轮 | 2026-09-28 | 10 项待办全清（裁决 3 + 执行 7）：6 文件中文化（5 SKILL.md + finishing）、house form 转表（finishing/worktrees，17+27 条规则零丢失）、全库措辞审查、报告顾虑标签 `[bug]/[观察]/[下一步]`、自审命名统一（文档自审/任务自审）、平台映射同步（codex/gemini 按 v6.4.1 重译）、`tests/smoke.sh`、copilot-tools 内联删除 | b8c2035 / fa82935 |
 | 语言分层轮 | 2026-09-28 | 收回「全文中文化」决策：测试夹具 + 对照层（diff≤60）一律英文、改造层（diff≥84）中文。5 文件回退英文（保留 2 处 Match the Form 实质改造），「贴近」档 0→5；`tests/smoke.sh` 增第 4 类语言断言（先 RED 后 GREEN）；基线表三次刷新并补 drift 清单 | 6b1f904（l3） |
 | 审查收敛与瘦身轮 | 2026-09-30 | 斩断审查-修复死循环：完整审查只跑一轮 → ONE fix → **逐条核对**（已修/判不成立/延后），核对表输出形状封死「再报新问题」入口，仅本次修复引入的可指认缺陷开第二轮（上限 2）；**结论冲突上呈用户，不自动改反**。spec 两场审计合并为一次（删孤儿模板）；计划审查改派子代理（`plan-document-reviewer-prompt.md`）。三技能瘦身：brainstorming 271→157、writing-plans 297→238、SDD 143→146（含新增收敛条款） | 8abc117 / fd19773 |
-| finishing 对照层归并 | 2026-09-30 | finishing-a-development-branch **整文件复用官方原文**（diff 205→0），对照层 5→6 个；`tests/smoke.sh` 第 4 类英文清单纳入 finishing；台账基线表四次刷新 + 文件层计数校正（「修改 21」实为 20，「逐字相同」9→10） | （未发版） |
+| finishing 对照层归并 | 2026-09-30 | finishing-a-development-branch **整文件复用官方原文**（diff 205→0），对照层 5→6 个；`tests/smoke.sh` 第 4 类英文清单纳入 finishing；台账基线表四次刷新 + 文件层计数校正（「修改 21」实为 20，「逐字相同」9→10） | 9394d60（**当日做完未提交，2026-12-07 随第一批入库**） |
+| 同名并存根治 | 2026-12-07 | 官方 superpowers 10-22 被装回（v7.0.0）与 Lite 并存。查明 `uninstall` 会删掉 `enabledPlugins` 条目而非留 `false`；根治顺序 disable → uninstall → 显式写 `false` 墓碑，Lite 显式设 `true` | 0f00f48 |
+| v6.4.1 → v7.0.2 同步 | 2026-12-07 | 跨 4 个上游版本。**第一批**：hooks 三件换官方（安全洞 + Windows 兼容 + 失败可见）、awk→cut、secret 示例、压力场景移出 skills/ + smoke 第 5 类断言。**第二批**：计划审查撤回到作者自审（推翻 09-30 裁决）+ 删模板、builder 视角纳入自审第 8 维、步骤判据「恰好一个合理实现」、Proportion 自审、问问题纪律、`.gitignore` 只在不存在时创建。**拒绝**：SDD 拆 references/（瘦身已达标 <20k）、每任务五轮 loop、删 CLAUDE.md（Lite 无 AGENTS.md）。基线表与文件层对 v7.0.2 全量重测 | 9394d60 / 待回填 |

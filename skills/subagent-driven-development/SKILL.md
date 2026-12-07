@@ -78,7 +78,7 @@ description: 在当前会话中执行实施计划（任务基本独立）时使�
 
 任务完成**立即**回写：先 Edit 计划文件 checkbox，**再** TaskUpdate——文件是唯一持久化真相源，TaskUpdate 只在当前会话有效。Edit 失败重试 3 次，仍失败按 BLOCKED 上报。
 
-**产出隔离**：产出固定在仓库根 `.superpowers/sdd/<plan-slug>/`（`plan-slug` = 计划文件名去扩展名），并建 `.superpowers/sdd/.gitignore`（一行 `*`）使其不进 `git status`、不被 `git add` 带走。**禁止** ledger / `progress.md` / 逐任务历史——checkbox 已是唯一真相源，再造一份只会制造第二个会不同步的真相源。`git clean -fdx` 会连报告一起删，但审查不依赖报告（审查员自跑 diff），缺失时照常派发。
+**产出隔离**：产出固定在仓库根 `.superpowers/sdd/<plan-slug>/`（`plan-slug` = 计划文件名去扩展名）；`.superpowers/sdd/.gitignore`（一行 `*`）**只在不存在时创建**——仓库可能已提交了自己的版本（例如要跟踪某些产出），每次覆盖会毁掉它。有它则产出不进 `git status`、不被 `git add` 带走。**禁止** ledger / `progress.md` / 逐任务历史——checkbox 已是唯一真相源，再造一份只会制造第二个会不同步的真相源。`git clean -fdx` 会连报告一起删，但审查不依赖报告（审查员自跑 diff），缺失时照常派发。
 
 **中断恢复**（上下文压缩 / 会话重开后）：已 `[x]` 的任务不重派，从首个未勾任务续跑；续跑前 `git status` + `git log --oneline -5` 查半成品（未提交改动或半截 commit），续用或回滚，记一条 Ruling 再派发。**信计划文件与 git log，不信会话记忆。**
 
