@@ -59,6 +59,7 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | 每次派发声明模型 | 6.0.0 | SDD | 缺省继承会话模型 = 静默击穿分档 |
 | 审查员用 `file:line` 举证 | 6.0.0 | spec-reviewer-prompt | |
 | `writing-good-tests.md` 替代 `testing-anti-patterns.md` | 6.2.0 | TDD（Lite 重写 66 行） | |
+| **finishing 整体复用官方原文**（含平台中立 PR 创建 + 基线分支防护） | 6.4.1 | `finishing-a-development-branch/SKILL.md` | diff 205→0 归入对照层，消灭维护面（判据 4）；官方正文已覆盖 Lite 两条独有合理化条目，且多一条 Lite 缺失的基线防护。**代价：** 放弃该文件中文化、吊销「硬编码 `gh`」裁定——核销明细见基线表末段 |
 
 ### 已拒绝
 
@@ -108,6 +109,7 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | **「固定开销 × 任务数」判据** | 每次派发重付数十 k token 启动开销，任务少时占大头 → 判据从「任务多就走 SDD」变为「隔离收益抵得过启动费才走 SDD」（实测见「成本校准」） |
 | **TDD 测试输出重定向** | 全量套件日志数千行；重定向到文件 + grep 失败名与汇总行，只读关键行回上下文 |
 | **插件名 superpowers 与官方同名互斥** | 库内几十处 `superpowers:xxx` 技能引用不改前缀，改前缀=全库改动+每次同步多维护一层差异；Lite 语义即「官方替代品」，不能与官方共存。**2026-09-30 实证：** 两个同名源曾并存于本机（`superpowers@superpowerslite` + `superpowers@claude-plugins-official` 5.1.0），升级 l4 后已卸载官方源解除歧义。**连带坑（推断）：** 卸载同名官方插件后 `superpowers@superpowerslite` 变为 `disabled`（`claude plugin list` 可见），hook 不再注入、技能不加载——`claude plugin enable superpowers@superpowerslite` 恢复。同名卸载可能按名字匹配误伤，发版更新后务必复查 `plugin list` 状态列 |
+| **同名并存复发与根治**（2026-12-07） | 官方版 10-22 又被装回（v7.0.0，`installedAt == lastUpdated`，**非自动更新**；`autoUpdatesChannel` 只管 Claude Code 自身）。根因：`claude plugin uninstall` 会**删掉** `settings.json` 的 `enabledPlugins` 条目，而不是留 `false`——重装时默认启用，于是并存复发。**根治顺序：`disable` → `uninstall` → 显式写 `"superpowers@claude-plugins-official": false` 墓碑**，并把 Lite 显式设 `true`（不靠默认启用）。`plugins/blocklist.json` 是 Anthropic 服务端下发的安全名单（带 `fetchedAt`，会被刷新覆盖），**不可用作本地屏蔽** |
 | **NOTICE.md 衍生声明** | MIT 衍生分发合规（LICENSE 与官方逐字相同，衍生声明单独成件）——勿删 |
 | **插件工程面（l2 定界）** | **接管**：`.claude-plugin/`（plugin.json + marketplace.json，自建市场 `superpowerslite`）+ `hooks/` 三件原样拷贝（注入器读 Lite 中文 bootstrap 直接生效，脚本无本地化语义）。**不接管**：tests/、scripts/、AGENTS.md、package.json、index.js、gemini-extension.json、assets/、官方 docs/（移植文档）、CODE_OF_CONDUCT.md——超出「中文轻量技能库」最小必要面 |
 | **审查-修复收敛**（一轮审查 + 逐条核对 + 冲突上呈） | 官方是「修复后重跑审查，5 轮自裁」。但修复制造新审查面，重审结构上没有终点；审查是判断不是测量，同一 diff 多轮结论本就漂移——真实会话出现「第三轮推翻第二轮、据改反了」。Lite：完整审查只跑一轮 → ONE fix → 逐条核对（已修 / 判不成立 / 延后）→ 仅「本次修复引入且指认得出 `file:line`」的缺陷可开第二轮（上限 2）；**结论冲突不自动改反**，写进「结论冲突清单」上呈用户 |
@@ -126,7 +128,7 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | setup 并入所属任务 | 可接受弱承接 |
 | 每任务审查员移除 | CLAUDE.md 决策 5/6 明文的核心取舍 |
 | 修复循环 3 轮上呈 vs 官方 5 轮自裁 | 与门控文化自洽的有意分歧 |
-| finishing 硬编码 `gh` | 平台 drift 同族 |
+| ~~finishing 硬编码 `gh`~~ | **已吊销（2026-09-30）**——finishing 整体复用官方原文，改用官方平台中立写法（`forge's tooling` / creation URL），此项不再是 Lite 独有分歧 |
 | UPSTREAM 历史条目带作废标注 | 非死链 |
 | 升级失效有双警告 | 运行时察觉 = 已知待办「版本标记」 |
 | 无子代理平台兜底 | 两侧等价 |
@@ -189,12 +191,12 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 2. 逐条对照本台账：已在「已采纳 / 已拒绝 / 已同构」→ 跳过；新条目 → 列入「待裁决」
 3. 对待裁决项按**判据**逐条裁决，把结论与原因追加到对应表格
 4. 更新文首的「当前上游」与「上次同步」
-5. 若官方改动触及 Lite 已改造的技能，需额外 diff 该技能的**正文**，不只看 release notes——13 个 SKILL.md 分两档（见下方基线表）：**8 个远 divergence**（翻译交织 / 重写，重译落位）+ **5 个对照层**（diff 2–15，英文逐字或小改，可直接套官方 patch）。对照层请**只做行级比对、勿整文件回滚**——它们各自带着 0–2 处有意保留的实质改造（见基线表 drift 清单）
+5. 若官方改动触及 Lite 已改造的技能，需额外 diff 该技能的**正文**，不只看 release notes——13 个 SKILL.md 分两档（见下方基线表）：**7 个远 divergence**（翻译交织 / 重写，重译落位）+ **6 个对照层**（diff 0–15，英文逐字或小改，可直接套官方 patch）。对照层请**只做行级比对、勿整文件回滚**——它们各自带着 0–2 处有意保留的实质改造（见基线表 drift 清单）
 6. **别漏元技能。** `writing-skills` 曾在 2026-09-23 同步中被漏掉——它是技能的文件来源技能（2026-09-24 已由用户删除，本条仅作历史记录，防的是「同类元层文件被漏」这个模式）
 
 ---
 
-## 文件层总览（2026-09-28 对照官方 v6.4.1 实测）
+## 文件层总览（2026-09-30 对照官方 v6.4.1 实测）
 
 skills/：官方 75 文件 → Lite 31（**删 46 / 共有 29 / 新增 2**）；另有顶层新增 5 文件、hooks 三件原样拷贝（字节级一致）。
 
@@ -203,8 +205,8 @@ skills/：官方 75 文件 → Lite 31（**删 46 / 共有 29 / 新增 2**）；
 | 删除 | 46 | 视觉伴侣 6（无鉴权洞）· diagnosing-superpowers 整技能 20 · EP 脚本 2（task-start/task-done）· SDD 脚本 3 + 任务级模板 2 · 平台映射 5（antigravity/claude-code/hermes/muse/pi）· writing-skills 整技能 7（用户删除）· `spec-document-reviewer-prompt.md` 1（用户删除，孤儿模板）——裁决见「已拒绝」 |
 | 新增（skills） | 2 | `diagram-driven-design.md` · `spec-reviewer-prompt.md`（曾有的 `copilot-tools.md` 是 Lite 独有、非官方文件，2026-09-28 已删并内联） |
 | 新增（顶层） | 5 | `UPSTREAM.md` · `README.en.md` · `NOTICE.md` · `.claude-plugin/` 两件（plugin.json + marketplace.json） |
-| 修改 | 21 | 全部为 SKILL.md / 模板文件，diff 明细见下方「技能贴近度基线」 |
-| 逐字相同 | 9 | 全部为 systematic-debugging 附属文件 |
+| 修改 | 19 | 全部为 SKILL.md / 模板文件，diff 明细见下方「技能贴近度基线」 |
+| 逐字相同 | 10 | systematic-debugging 附属文件 9 + finishing SKILL.md 1（2026-09-30 整体复用官方） |
 | hooks | 3 | `hooks.json` / `run-hook.cmd` / `session-start` 原样拷贝，注入器读 Lite 中文 bootstrap |
 | 官方顶层不接管 | — | tests/ · scripts/ · AGENTS.md · package.json · index.js · gemini-extension.json · assets/ · docs/（官方为移植文档）· CODE_OF_CONDUCT.md · RELEASE-NOTES.md（以官方 git tag 对照即可） |
 
@@ -212,12 +214,13 @@ skills/：官方 75 文件 → Lite 31（**删 46 / 共有 29 / 新增 2**）；
 
 ---
 
-## 技能贴近度基线（2026-09-28 三次刷新，下次同步后更新）
+## 技能贴近度基线（2026-09-30 四次刷新，下次同步后更新）
 
 归一化行尾后 diff（官方 v6.4.1 → Lite），变更行计数 `diff | grep -c '^[<>]'`，官方快照 `superpowers-main/`。**语言列**（CLAUDE.md 硬约束 1）：英=对照层，同步可直接套 / 小改；中=改造层，重译落位：
 
 | 技能 | diff 行 | 分级 | 形态 | 语言 | 预计动作 |
 |---|---:|---|---|---|---|
+| finishing-a-development-branch | 0 | 逐字相同 | 官方原文 | 英 | 直接套 |
 | verification-before-completion | 2 | 贴近 | 英文 + 1 处铁律句 | 英 | 直接套 |
 | systematic-debugging | 5 | 贴近 | 英文 + 2 处新增 | 英 | 直接套 |
 | dispatching-parallel-agents | 9 | 贴近 | 英文 + 验证内嵌结构 | 英 | 小改 |
@@ -225,7 +228,6 @@ skills/：官方 75 文件 → Lite 31（**删 46 / 共有 29 / 新增 2**）；
 | using-git-worktrees | 15 | 贴近 | 英文 + house form 表 | 英 | 小改 |
 | using-superpowers | 90 | 远 | 翻译交织 | 中 | 重译落位 |
 | requesting-code-review | 136 | 远 | 翻译交织 | 中 | 重译落位 |
-| finishing-a-development-branch | 205 | 远 | 翻译交织 | 中 | 重译落位 |
 | test-driven-development | 340 | 远 | 翻译交织 | 中 | 重译落位 |
 | writing-plans | 292 | 远 | 翻译交织 | 中 | 重译落位 |
 | brainstorming | 408 | 远 | 翻译交织 | 中 | 重译落位 |
@@ -233,6 +235,8 @@ skills/：官方 75 文件 → Lite 31（**删 46 / 共有 29 / 新增 2**）；
 | subagent-driven-development | 690 | 远 | 设计级重写 | 中 | 设计级移植 |
 
 **2026-09-28 语言分层裁决（收回当日上午的「全文中文化」决策）：** 测试夹具与 diff≤60 的对照层一律英文——保住「直接套 / 小改」的同步能力；diff≥84 的改造层用简体中文——对照性本就靠人读两份文档，翻译不额外损失。清单与检测是 `tests/smoke.sh` 第 4 类断言（权威源）。5 文件（verification / systematic / dispatching / receiving / worktrees）回退英文，「贴近」档从 0 恢复到 5 个；回退时以英文形态保留了两处 Match the Form 实质改造（receiving 的正向配方、worktrees 的 house form 表），未走 `git checkout` 整文件回滚。
+
+**2026-09-30 追加（finishing 归入对照层）：** finishing-a-development-branch 整文件复用官方原文，diff 205→0，归入对照层（「贴近」档 5→6）；已并入 `tests/smoke.sh` 第 4 类英文清单。核销依据：官方正文 L106 `clean up the worktree (Step 6), then delete the branch` 与 L163 `worktree removal must run from outside the worktree` 已覆盖 Lite 原两条独有合理化条目（「先删分支再清 worktree」/「就在 worktree 里移除它」）；且官方多一条 Lite 完全缺失的基线防护（`The base branch is obviously main` → `Confirm the fork point or ask`，Lite 原 Step 3 仅有 `git merge-base` 命令）。
 
 **意外收获：** worktrees 的 house form 转表**与官方 v6.4.1 的演进方向一致**（官方尾部已是 `Common Rationalizations` 表），故转表后 diff 反从 54 降到 15——上一轮的实质改造实际是补齐了官方形态。
 
@@ -250,7 +254,7 @@ skills/：官方 75 文件 → Lite 31（**删 46 / 共有 29 / 新增 2**）；
 
 跟进的定性依据：首提交 `fe98b18` 与官方 v6.4.1 逐行比对 + `git log -S` 词频（`Ultra-think` / `instruction-file` 在 Lite 历史 0 命中 = 官方新措辞，从未跟过）。**下次同步时对照层请只做行级比对**——剩余差异都是有理由的设计选择，勿当 drift 清掉。
 
-辅助文件：`code-reviewer.md`（268）/ `implementer-prompt.md`（255）为重写级；`writing-good-tests.md` diff=220（Lite 重写 66 行 vs 官方 198 行）；systematic-debugging 的 **9 个**附属文件 diff=0（英文，随对照层），`find-polluter.sh` 仅注释折行差异、代码同官方修好版；Lite 独有 2 文件（`diagram-driven-design.md` / `spec-reviewer-prompt.md`）零冲突（`copilot-tools.md` 已于 2026-09-28 删除并内联）；测试夹具 `test-*.md` 一律英文。
+辅助文件：`code-reviewer.md` diff=285 / `implementer-prompt.md` diff=315 为重写级；`writing-good-tests.md` diff=230（Lite 重写 66 行 vs 官方 198 行）；`plan-document-reviewer-prompt.md` diff=65；systematic-debugging 的 **9 个**附属文件 diff=0（英文，随对照层），`find-polluter.sh` 仅注释折行差异（diff=5）、代码同官方修好版；Lite 独有 2 文件（`diagram-driven-design.md` / `spec-reviewer-prompt.md`）零冲突（`copilot-tools.md` 已于 2026-09-28 删除并内联）；测试夹具 `test-*.md` 一律英文。
 
 ---
 
@@ -270,3 +274,4 @@ skills/：官方 75 文件 → Lite 31（**删 46 / 共有 29 / 新增 2**）；
 | 待办清算轮 | 2026-09-28 | 10 项待办全清（裁决 3 + 执行 7）：6 文件中文化（5 SKILL.md + finishing）、house form 转表（finishing/worktrees，17+27 条规则零丢失）、全库措辞审查、报告顾虑标签 `[bug]/[观察]/[下一步]`、自审命名统一（文档自审/任务自审）、平台映射同步（codex/gemini 按 v6.4.1 重译）、`tests/smoke.sh`、copilot-tools 内联删除 | b8c2035 / fa82935 |
 | 语言分层轮 | 2026-09-28 | 收回「全文中文化」决策：测试夹具 + 对照层（diff≤60）一律英文、改造层（diff≥84）中文。5 文件回退英文（保留 2 处 Match the Form 实质改造），「贴近」档 0→5；`tests/smoke.sh` 增第 4 类语言断言（先 RED 后 GREEN）；基线表三次刷新并补 drift 清单 | 6b1f904（l3） |
 | 审查收敛与瘦身轮 | 2026-09-30 | 斩断审查-修复死循环：完整审查只跑一轮 → ONE fix → **逐条核对**（已修/判不成立/延后），核对表输出形状封死「再报新问题」入口，仅本次修复引入的可指认缺陷开第二轮（上限 2）；**结论冲突上呈用户，不自动改反**。spec 两场审计合并为一次（删孤儿模板）；计划审查改派子代理（`plan-document-reviewer-prompt.md`）。三技能瘦身：brainstorming 271→157、writing-plans 297→238、SDD 143→146（含新增收敛条款） | 8abc117 / fd19773 |
+| finishing 对照层归并 | 2026-09-30 | finishing-a-development-branch **整文件复用官方原文**（diff 205→0），对照层 5→6 个；`tests/smoke.sh` 第 4 类英文清单纳入 finishing；台账基线表四次刷新 + 文件层计数校正（「修改 21」实为 20，「逐字相同」9→10） | （未发版） |
