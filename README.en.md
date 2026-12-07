@@ -34,7 +34,7 @@
 
 ## 💡 Why Lite
 
-Four keywords sum up the differences from upstream: **Contract-First · Layered Parallelism · Routed Review Gates · Fully Chinese**.
+Four keywords sum up the differences from upstream: **Contract-First · Layered Parallelism · Routed Review Gates · Chinese Rewrites**.
 
 - **Plans are acceptance contracts, not code clones** — implementers do real TDD (Red → Green → Refactor), no copy-paste shortcut
 - **Produces / Consumes auto DAG layering** — same-layer tasks run in parallel, cross-layer serial, no waiting
@@ -145,7 +145,7 @@ Three differences worth expanding on:
 | `executing-plans` | 🆕 Native inline execution (zero scripts, cheapest) |
 | `requesting-code-review` | 🔵 Chinese + added architecture / file responsibility checks |
 
-The other 8 skills (TDD, systematic debugging, worktrees, branch wrap-up, etc.) come from upstream, Chinese-localized only. Full per-item rulings (adopt / reject + reasons): [`UPSTREAM.md`](UPSTREAM.md).
+The other 8 skills come from upstream: `using-superpowers` and `test-driven-development` are Chinese rewrites; the remaining 6 (`verification-before-completion`, `systematic-debugging`, `dispatching-parallel-agents`, `receiving-code-review`, `using-git-worktrees`, `finishing-a-development-branch`) stay as upstream English — within 15 lines of upstream, so upstream updates apply directly. Full per-item rulings (adopt / reject + reasons): [`UPSTREAM.md`](UPSTREAM.md).
 
 ---
 

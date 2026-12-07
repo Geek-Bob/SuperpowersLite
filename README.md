@@ -34,7 +34,7 @@
 
 ## 💡 为什么是 Lite
 
-四个关键词概括与官方的差异：**契约优先 · 分层并行 · 审查门控 · 全中文**。
+四个关键词概括与官方的差异：**契约优先 · 分层并行 · 审查门控 · 中文改写**。
 
 - **计划是验收契约，不是代码副本**——实现者真 TDD（Red → Green → Refactor），不走抄代码捷径
 - **Produces / Consumes 自动 DAG 分层**——同层任务并行执行，跨层串行，互不等待
@@ -145,7 +145,7 @@ flowchart LR
 | `executing-plans` | 🆕 Native 内联执行（0 脚本，最省） |
 | `requesting-code-review` | 🔵 中文化 + 新增架构 / 文件职责检查点 |
 
-其余 8 个技能（TDD、系统化调试、worktree、分支收尾等）来自官方，仅中文化。完整逐项裁决（采纳 / 拒绝 + 原因）见 [`UPSTREAM.md`](UPSTREAM.md)。
+其余 8 个技能来自官方：`using-superpowers`、`test-driven-development` 为中文改写；其余 6 个（`verification-before-completion`、`systematic-debugging`、`dispatching-parallel-agents`、`receiving-code-review`、`using-git-worktrees`、`finishing-a-development-branch`）保持官方英文原文——与官方差异 ≤ 15 行，官方更新可直接套用。完整逐项裁决（采纳 / 拒绝 + 原因）见 [`UPSTREAM.md`](UPSTREAM.md)。
 
 ---
 
