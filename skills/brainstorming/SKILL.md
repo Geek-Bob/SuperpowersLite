@@ -140,7 +140,7 @@ brainstorming 的产出，是**用户能认出来并纠正**的理解，不是�
 
 **模块接口签名与共享类型的字段级定义归计划层的 Layer 0 契约任务**，不在设计文档写——计划仍先于实现定死契约，分层并行的前提不变，只是换了层。**三层都不出现具体代码。**
 
-跨端契约表与 classDiagram 示例见 [diagram-driven-design.md](diagram-driven-design.md)（该文件里的模块接口表是**计划层**用的，设计文档不写）。
+跨端契约表示例见 [diagram-driven-design.md](diagram-driven-design.md)；classDiagram 是**计划层** Layer 0 契约任务用的，设计文档不画。
 
 ## 设计之后（Architectural 路径）
 

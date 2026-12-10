@@ -66,6 +66,11 @@ grep -q '蓝图' skills/brainstorming/SKILL.md || fail "brainstorming: 蓝图层
 grep -q '目录结构' skills/brainstorming/SKILL.md || fail "brainstorming: 设计层契约缺「目录结构」（应为契约第一条）"
 grep -q '暴露的接口签名' skills/brainstorming/SKILL.md && fail "brainstorming: 仍要求设计文档写模块接口签名（应归计划层 Layer 0 契约任务）"
 grep -q '公共类型（Domain Types、DTO、Props）' skills/brainstorming/SKILL.md && fail "brainstorming: 仍要求设计文档写共享类型字段级定义（应归计划层）"
+#    classDiagram 归计划层（2026-12-10）：带字段与方法签名，由 Layer 0 契约任务画；
+#    设计文档不画。模块接口表与它重合（同为签名），已删。跨端契约表保留——
+#    endpoint / HTTP method / 状态码 classDiagram 画不出。
+grep -q '每个项目的设计文档必须包含此图' skills/brainstorming/diagram-driven-design.md && fail "diagram-driven-design: classDiagram 被挂回设计文档必含（应归计划层 Layer 0 契约任务）"
+grep -q '模块接口表' skills/brainstorming/diagram-driven-design.md && fail "diagram-driven-design: 模块接口表与 classDiagram 重合（同为签名），应只留 classDiagram"
 
 # 7. 版本号七处一致：plugin.json 是权威源，其余六处必须跟上。
 #    v6.4.1-l2 发版曾漏同步 CLAUDE.md——漏改机械可验，不该留给人读。

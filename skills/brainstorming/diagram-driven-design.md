@@ -18,7 +18,7 @@ ASCII 框图 + Mermaid 图表的语法规范和示例。
 | 🖥️ UI | ASCII 布局原型 | flowchart + stateDiagram |
 | ⚙️ 后端/API | ASCII 架构图 | sequenceDiagram + erDiagram |
 | 🔗 全栈 | ASCII 布局 + ASCII 架构 | flowchart + sequenceDiagram |
-| 📐 契约层（所有项目） | — | classDiagram（类型与模块边界关系，不带字段级定义） |
+| 📐 契约层（计划层） | — | classDiagram（类型 + 字段 + 方法签名） |
 
 ## ASCII 框图
 
@@ -144,14 +144,29 @@ stateDiagram-v2
 
 ### classDiagram
 
-用于表达契约层的**类型与模块边界关系**。每个项目的设计文档必须包含此图——但**只画类型与关系，不带字段与方法签名**：字段级定义与签名归计划层的 Layer 0 契约任务，计划层画完整 classDiagram 时才带字段。
+**计划层 Layer 0 契约任务用**——完整契约一次表达：类型、字段、方法签名与依赖关系。**设计文档不画此图**（设计层只定目录结构、跨端契约语义、命名约定、数据流图）。
 
 ```mermaid
 classDiagram
-    class IUser
-    class Result~T~
-    class IUserRepository
-    class IUserService
+    class IUser {
+        +string id
+        +string name
+        +string email
+        +string role
+    }
+    class Result~T~ {
+        +boolean success
+        +T data
+        +string error
+    }
+    class IUserRepository {
+        +findById(id: string) Promise~IUser~
+        +create(data: CreateUserDTO) Promise~Result~IUser~~
+    }
+    class IUserService {
+        +getUser(id: string) Promise~Result~IUser~~
+        +createUser(data) Promise~Result~IUser~~
+    }
     IUserRepository ..> IUser : 返回
     IUserService ..> Result : 返回
     IUserService ..> IUser : 返回
@@ -166,10 +181,3 @@ classDiagram
 |----------|--------|---------|----------|
 | `/api/users` | GET | — | 用户列表 |
 | `/api/users` | POST | 姓名 + 邮箱 | 新建的用户 |
-
-**模块接口表（计划层用，设计文档不写）：**
-
-| 接口 | 方法签名 | 说明 |
-|------|---------|------|
-| `IUserRepository` | `findById(id: string): Promise<IUser \| null>` | 数据访问 |
-| `IUserService` | `getUser(id: string): Promise<Result<IUser>>` | 业务逻辑 |
