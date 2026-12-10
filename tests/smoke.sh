@@ -56,6 +56,9 @@ grep -q 'existing project-local directory > path declared' skills/using-git-work
 #    description 是路由面——它一放宽，正文改得再对也照样被全量加载，改动等于没做。
 grep -q '在任何创造性工作之前必须使用' skills/brainstorming/SKILL.md && fail "brainstorming: description 放宽回「任何创造性工作」（应只在 Architectural 触发，否则 B6 分类内联失效）"
 grep -q '先 brainstorming 分类' skills/using-superpowers/SKILL.md && fail "using-superpowers: 分类被挂回 brainstorming（应先用 bootstrap 内联三行分类）"
+#    执行二选一的判据：SDD 任务级只有任务自审（SKILL.md「任务级只有任务自审」），
+#    没有每任务审查门。拿它当选择判据 = 承诺一个不存在的机制。
+grep -q '每任务审查门' skills/writing-plans/SKILL.md && fail "writing-plans: 执行交接判据提到「每任务审查门」——SDD 无此机制，真实判据是上下文隔离"
 
 # 7. 版本号七处一致：plugin.json 是权威源，其余六处必须跟上。
 #    v6.4.1-l2 发版曾漏同步 CLAUDE.md——漏改机械可验，不该留给人读。
