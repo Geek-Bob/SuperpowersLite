@@ -59,6 +59,13 @@ grep -q '先 brainstorming 分类' skills/using-superpowers/SKILL.md && fail "us
 #    执行二选一的判据：SDD 任务级只有任务自审（SKILL.md「任务级只有任务自审」），
 #    没有每任务审查门。拿它当选择判据 = 承诺一个不存在的机制。
 grep -q '每任务审查门' skills/writing-plans/SKILL.md && fail "writing-plans: 执行交接判据提到「每任务审查门」——SDD 无此机制，真实判据是上下文隔离"
+#    三层结构（2026-12-10）：蓝图由用户定、AI 只推荐；设计层契约四条以「目录结构」为首，
+#    模块接口签名与共享类型字段级定义归计划层 Layer 0 契约任务。官方无蓝图概念，
+#    下游同步时容易被官方措辞盖回去——这四条是防回退的锚点。
+grep -q '蓝图' skills/brainstorming/SKILL.md || fail "brainstorming: 蓝图层规则缺失（三层结构被同步覆盖）"
+grep -q '目录结构' skills/brainstorming/SKILL.md || fail "brainstorming: 设计层契约缺「目录结构」（应为契约第一条）"
+grep -q '暴露的接口签名' skills/brainstorming/SKILL.md && fail "brainstorming: 仍要求设计文档写模块接口签名（应归计划层 Layer 0 契约任务）"
+grep -q '公共类型（Domain Types、DTO、Props）' skills/brainstorming/SKILL.md && fail "brainstorming: 仍要求设计文档写共享类型字段级定义（应归计划层）"
 
 # 7. 版本号七处一致：plugin.json 是权威源，其余六处必须跟上。
 #    v6.4.1-l2 发版曾漏同步 CLAUDE.md——漏改机械可验，不该留给人读。
