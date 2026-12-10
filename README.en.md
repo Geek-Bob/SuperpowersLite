@@ -5,7 +5,7 @@
 > **Contract-First · DAG Layered Parallelism · Enforced TDD · Routed Review Gates · Persistent Progress**
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
-[![Based on](https://img.shields.io/badge/based%20on-Superpowers%20v5.1.0%20%E2%86%92%20v6.4.1-8A2BE2?style=flat-square)](https://github.com/obra/superpowers)
+[![Based on](https://img.shields.io/badge/based%20on-Superpowers%20v5.1.0%20%E2%86%92%20v7.0.2-8A2BE2?style=flat-square)](https://github.com/obra/superpowers)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](https://github.com/Geek-Bob/SuperpowersLite/pulls)
 
 <br>
@@ -68,7 +68,7 @@ Works out of the box: 13 skills + a Chinese bootstrap injected into every sessio
 
 ## 🔄 Workflow: Three-Tier Triage
 
-Every request is first **triaged** by `brainstorming` into one of three fixed paths: **Spike** / **Bounded** / **Architectural**. You must say the classification out loud, go heavier when in doubt, and only ever escalate — never downgrade — if hidden complexity surfaces.
+Every request is **triaged before any work starts** (the triage rules live in the session-injected `using-superpowers`; the light paths need not load `brainstorming` itself) into one of three fixed paths: **Spike** / **Bounded** / **Architectural**. You must say the classification out loud, go heavier when in doubt, and only ever escalate — never downgrade — if hidden complexity surfaces.
 
 | Path | When | Output | Ends at |
 |------|------|--------|---------|
@@ -80,7 +80,7 @@ Every request is first **triaged** by `brainstorming` into one of three fixed pa
 
 ```mermaid
 flowchart TD
-    R["Request"] --> B{"brainstorming triage<br/>(say it out loud)"}
+    R["Request"] --> B{"Triage before starting<br/>(say it out loud)"}
     B -->|"Feasibility question"| SP["Spike: report a conclusion<br/>no doc, no code kept"]
     B -->|"Small change to existing workflow"| BD["Bounded: short design in chat<br/>🛑 confirm → TDD + code-review"]
     B -->|"New project / new subsystem /<br/>interface others depend on"| AR["Architectural"]
@@ -96,9 +96,10 @@ flowchart TD
 ```mermaid
 flowchart LR
     GATE{"Review gate"} --> SR["Overall spec-review<br/>(requirement side: always)"]
-    SR --> CD{"Deliverable has<br/>executable code?"}
-    CD -->|"No (pure docs / skills)"| FIX["ONE fix: fix them all<br/>→ verify each disposition"]
+    GATE --> CD{"Deliverable has<br/>executable code?"}
     CD -->|"Yes"| CR["Overall code-review<br/>(code portion only)"]
+    CD -->|"No (pure docs / skills)"| FIX
+    SR --> FIX["Both sides' findings in one list<br/>ONE fix: fix them all<br/>→ verify each disposition"]
     CR --> FIX
     FIX -->|"verification passes"| FIN2["finishing: branch wrap-up"]
     FIX -.->|"only defects introduced by<br/>this fix can open round 2 (max 2)"| FIX
@@ -145,7 +146,7 @@ Three differences worth expanding on:
 | `executing-plans` | 🆕 Native inline execution (zero scripts, cheapest) |
 | `requesting-code-review` | 🔵 Chinese + added architecture / file responsibility checks |
 
-The other 8 skills come from upstream: `using-superpowers` and `test-driven-development` are Chinese rewrites; the remaining 6 (`verification-before-completion`, `systematic-debugging`, `dispatching-parallel-agents`, `receiving-code-review`, `using-git-worktrees`, `finishing-a-development-branch`) stay as upstream English — within 15 lines of upstream, so upstream updates apply directly. Full per-item rulings (adopt / reject + reasons): [`UPSTREAM.md`](UPSTREAM.md).
+The other 8 skills come from upstream: `using-superpowers` and `test-driven-development` are Chinese rewrites; the remaining 6 (`verification-before-completion`, `systematic-debugging`, `dispatching-parallel-agents`, `receiving-code-review`, `using-git-worktrees`, `finishing-a-development-branch`) stay as upstream English — every change is local, so upstream updates apply directly (per-file diff counts in the [`UPSTREAM.md`](UPSTREAM.md) baseline table). Full per-item rulings (adopt / reject + reasons): [`UPSTREAM.md`](UPSTREAM.md).
 
 ---
 
@@ -190,7 +191,7 @@ cp -r SuperpowersLite/skills/* "$SP/$VER/skills/"
 # Verify: the bootstrap carries the triage (Spike), executing-plans is
 # present, and no Lite-deleted official file survived
 grep -q "Spike" "$SP/$VER/skills/using-superpowers/SKILL.md" \
-  && grep -q "7.0.2-l2" "$SP/$VER/skills/using-superpowers/SKILL.md" \
+  && grep -q "7.0.2-l3" "$SP/$VER/skills/using-superpowers/SKILL.md" \
   && ls "$SP/$VER/skills/executing-plans/SKILL.md" \
   && [ ! -e "$SP/$VER/skills/writing-skills" ] \
   && [ ! -e "$SP/$VER/skills/brainstorming/scripts" ] \

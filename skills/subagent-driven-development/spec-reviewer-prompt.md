@@ -163,7 +163,9 @@ Task 工具 (general-purpose):
 
 ## 控制器 后续动作
 
+**两个审查员同轮派发，finding 合并后一次修。** code-review 不以 spec-review 通过为前提——判据是交付物含不含可执行代码（见 SKILL.md 审查门控分流）。
+
 | 审查结果 | 动作 |
 |---------|------|
-| ✅ 通过 | 进入整体 code-review（调用 `Skill("superpowers:requesting-code-review")`）|
-| ❌ 发现问题 | ONE fix：全部问题打包给**同一个**新实现者（附审查报告 + 指派"修复 Task X 的 Y 问题" + 原始任务描述）→ **逐条核对处置（已修 / 判不成立 / 延后），不重跑审查** |
+| ✅ 两侧均无 finding | 进入 `finishing-a-development-branch` |
+| ❌ 任一侧有 finding | 两侧 finding 汇成一张清单 → ONE fix：全部打包给**同一个**新实现者（附两份审查报告 + 指派"修复 Task X 的 Y 问题" + 原始任务描述）→ **逐条核对处置（已修 / 判不成立 / 延后），不重跑审查** |

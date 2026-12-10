@@ -1,6 +1,6 @@
 ---
 name: subagent-driven-development
-description: 在当前会话中执行实施计划（任务基本独立）时使用。计划已确认后调用。
+description: 派子代理逐任务执行实施计划（任务基本独立）时使用。计划已确认后调用；要本会话亲自实现用 executing-plans。
 ---
 
 # 子代理驱动开发
@@ -21,7 +21,7 @@ description: 在当前会话中执行实施计划（任务基本独立）时使�
 
 | ❌ 不做 | ✅ 做 |
 |--------|------|
-| 读代码、审查代码、修代码 | 只读报告、只决定下一步、只协调层级推进 |
+| 做完整审查（inline 审全量 diff）、修代码 | 只读报告、只决定下一步、只协调层级推进。**唯一例外：核对阶段自取 `FIX_BASE..HEAD` 的 scoped diff** |
 | 信任实现者报告未验证 | 只在审查门控通过后标记完成 |
 
 **只有四类事能让你停下**：不可逆或破坏性操作、安全敏感动作、worktree 之外的副作用（merge、push 共享分支、发布）、计划烂到每条前路都是猜。终态——BLOCKED 无法解决、真正阻塞的歧义、全部完成——同样停下。其余一律现场裁决（记 Ruling）继续。
@@ -57,7 +57,7 @@ description: 在当前会话中执行实施计划（任务基本独立）时使�
 
 **同形小任务合并派发**：同层多个同类小改（一行修改、常量替换、加字段）合成一份简报整批发给一个子代理、diff 当整体审——每次派发都重付数十 k 固定开销，同形小任务最付不起。
 
-**同层并行、跨层串行**：同层所有任务同时派发、互不等待；失败任务派新实现者修复，其余继续；当前层全部完成才进下一层。并行前提由分层表保证（修改不同文件 + Consumes 无相互引用 + 共享契约层类型）。**git 暂存区是共享资源**——实现者只 add 本任务文件，commit 用路径限定（`git commit -m "<msg>" -- <本任务文件>`），撞 `index.lock` 等 2 秒重试：撞锁只是报错，并发暂存把别人 add 一半的文件裹进自己的 commit 才是静默灾难。
+**同层并行、跨层串行**：同层所有任务同时派发、互不等待；失败任务派新实现者修复，其余继续；当前层全部完成才进下一层。并行前提由分层表保证（修改不同文件 + Consumes 无相互引用 + 共享契约层类型）。**并行硬顶 20**：同层超过 20 个任务时分批派发，除非用户明确要求更多——Opus 5 比前代更爱派子代理，确定性上限比散文劝诫可靠。**git 暂存区是共享资源**——实现者只 add 本任务文件，commit 用路径限定（`git commit -m "<msg>" -- <本任务文件>`），撞 `index.lock` 等 2 秒重试：撞锁只是报错，并发暂存把别人 add 一半的文件裹进自己的 commit 才是静默灾难。
 
 **禁止嵌套派发**：实现者与审查员均不得再派子代理——阻塞以 BLOCKED / NEEDS_CONTEXT 上报，控制器是所有派发的唯一入口。
 
@@ -86,9 +86,9 @@ description: 在当前会话中执行实施计划（任务基本独立）时使�
 
 **分流**：`spec-review`（需求覆盖度 / 任务间一致性 / 范围蔓延 / 需求曲解）**永远跑**；`code-review`（架构 / 文件职责 / 可测试性 / 结构合规 / 测试质量 / 安全 / 性能）**仅当交付物含可执行代码时跑、只审代码部分**。判据是交付物内容，不是任务标签：纯文档 / 技能任务跳过 code-review（裁决理由见 UPSTREAM.md「Lite 独有」）；夹带内嵌 bash / node / python 片段的，只审那些片段（错误处理 / 类型安全 / 安全隐患），文档部分归 spec-review。**spec-review 看"做了什么"，code-review 看"做得怎样"。**
 
-1. **完整审查只跑这一轮**：派 spec-reviewer 子代理（新子代理），模板 `./spec-reviewer-prompt.md`（SPEC 路径 + Plan 路径 + BASE SHA，自跑 git diff）；交付物含可执行代码时再调 `Skill("superpowers:requesting-code-review")` 派整体 code-reviewer，看全量 diff（BASE..HEAD）。两份 finding 汇成一张清单。
-2. **ONE fix**：全部 finding 打包给**同一个**新实现者，一次派一个（N 个 finding 单独派 = N 倍启动成本 + N 份全量代码重复加载，同文件 finding 还互相覆盖），附整体审查报告 + 指派「修复 Task X 的 Y 问题」+ 原始任务描述。
-3. **逐条核对，不重审**：拿修复后的 diff 对每条 finding 给出处置——**已修**（附 `file:line`）/ **判不成立**（记 Ruling）/ **延后**（进最终报告）。核对不产生新 finding。
+1. **完整审查只跑这一轮**：派 spec-reviewer 子代理（新子代理），模板 `./spec-reviewer-prompt.md`（SPEC 路径 + Plan 路径 + BASE SHA，自跑 git diff）；交付物含可执行代码时**同轮**调 `Skill("superpowers:requesting-code-review")` 派整体 code-reviewer，看全量 diff（BASE..HEAD）。**code-review 不以 spec-review 通过为前提。** 两份 finding 汇成一张清单。
+2. **ONE fix**：全部 finding 打包给**同一个**新实现者，一次派一个（N 个 finding 单独派 = N 倍启动成本 + N 份全量代码重复加载，同文件 finding 还互相覆盖），附整体审查报告 + 指派「修复 Task X 的 Y 问题」+ 原始任务描述。**派发前记 `FIX_BASE`**（修复前的 HEAD）——核对与第二轮都只看这个窗口。
+3. **逐条核对，不重审**：自取 `FIX_BASE..HEAD` 的 **scoped diff**（不是全量 diff），对每条 finding 给出处置——**已修**（附 `file:line`）/ **判不成立**（记 Ruling）/ **延后**（进最终报告）。核对不产生新 finding。
 4. **核对通过 →** `finishing-a-development-branch`。门控通过后不追加任务。
 
 **核对的输出形状是核对表，不是新报告：**
@@ -103,7 +103,7 @@ description: 在当前会话中执行实施计划（任务基本独立）时使�
 
 **结论冲突不是新 finding。** 后一轮结论推翻已采纳的裁决（"上一轮判 X 是缺陷，我据此改了；这一轮说 X 不是"）→ **不得自动改**，写进最终报告「结论冲突清单」：第 N 轮判什么、第 M 轮判什么、我按哪轮动了手、现在停在哪，交用户裁决。**来回改反比漏检更贵**——漏检留一处缺陷，改反留下错误实现加一份说不清的 git 历史。
 
-**BASE 三禁令**（审查员与修复者自跑 diff，控制器不代取、不粘 diff 正文进任何 prompt）：
+**BASE 三禁令**（审查员与修复者自跑 diff，控制器不代取、不粘 diff 正文进任何 prompt；核对阶段自取 scoped diff 是唯一例外，见门控第 3 步）：
 
 - BASE 用派发前记录的 SHA；整体审查用 `git merge-base origin/main HEAD`。**禁用 `HEAD~1`**（多 commit 任务丢前序 commit，静默漏审）、**禁用裸 `origin/main`**（main 前进后新文件显示成幻影删除）
 - 审查前确认 BASE 是 HEAD 的**祖先**且 `BASE..HEAD` 非空——否则实现者可能提交到了别的分支，审查员对空 range 给出「干净」结论放行；不满足按 BLOCKED 上报

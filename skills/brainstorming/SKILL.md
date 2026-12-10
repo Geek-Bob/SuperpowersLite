@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: "在任何创造性工作之前必须使用——创建功能、构建组件、添加功能或修改行为。在实现之前探索用户意图、需求和设计。"
+description: "Architectural 路径（新项目、新子系统、改动他人依赖的接口）的设计阶段使用——探索用户意图、需求与设计，产出书面 spec。Spike / Bounded 的分类与门控已在 using-superpowers 里，走那两条路不必加载本技能。"
 ---
 
 # 将创意转化为设计方案

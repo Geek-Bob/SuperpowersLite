@@ -128,22 +128,14 @@ Push back when:
 
 ## Acknowledging Correct Feedback
 
-When feedback IS correct:
+When feedback IS correct, the response is the fix itself:
 ```
 ✅ "Fixed. [Brief description of what changed]"
 ✅ "Good catch - [specific issue]. Fixed in [location]."
 ✅ [Just fix it and show in the code]
-
-❌ "You're absolutely right!"
-❌ "Great point!"
-❌ "Thanks for catching that!"
-❌ "Thanks for [anything]"
-❌ ANY gratitude expression
 ```
 
-**Why no thanks:** Actions speak. Just fix it. The code itself shows you heard the feedback.
-
-**If you catch yourself about to write "Thanks":** DELETE IT. State the fix instead.
+State what changed and where. The code shows you heard the feedback; agreement and thanks add nothing to it.
 
 ## Gracefully Correcting Your Pushback
 

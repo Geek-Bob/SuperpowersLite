@@ -6,11 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Superpowers Lite 是官方 [Superpowers](https://github.com/obra/superpowers) 的轻量化深度定制版。
 
-**Fork 点：** v5.1.0（2026-04-30）· **当前上游：** v7.0.2（2026-11-03）· **Lite 版本：** `7.0.2-l2` · 裁决台账见 [`UPSTREAM.md`](UPSTREAM.md)
+**Fork 点：** v5.1.0（2026-04-30）· **当前上游：** v7.0.2（2026-11-03）· **Lite 版本：** `7.0.2-l3` · 裁决台账见 [`UPSTREAM.md`](UPSTREAM.md)
 
 **核心差异：** 计划不再包含实现代码，只包含验收契约。实现者自行 TDD，不走抄代码捷径。**持续跟踪官方上游**——只做优化与简化，每项采纳/拒绝都记入 `UPSTREAM.md`，便于下次增量合并。
 
-**这是技能仓库，不是代码仓库。** 核心产出是 `skills/` 下的 13 个技能文件（Markdown），没有构建、测试套件或运行时代码。工作流规则（三路径分类、门控、审查分流）的权威源是技能文件本身——每会话经 SessionStart hook 注入 `skills/using-superpowers/SKILL.md`，本文件不复述规则，只做指针。
+**这是技能仓库，不是代码仓库。** 核心产出是 `skills/` 下的 13 个技能文件（Markdown），无构建、无运行时代码。**验证命令只有 `bash tests/smoke.sh`**（纯文件断言、零依赖，失败 exit 1）；`npm test` / `cargo test` / `pytest` 在本仓库都不存在。工作流规则（三路径分类、门控、审查分流）的权威源是技能文件本身——每会话经 SessionStart hook 注入 `skills/using-superpowers/SKILL.md`，本文件不复述规则，只做指针。
 
 ## 硬约束
 
@@ -23,6 +23,6 @@ Superpowers Lite 是官方 [Superpowers](https://github.com/obra/superpowers) �
 - `skills/` —— 13 个技能。流程类：`brainstorming`（三路径分类 Spike / Bounded / Architectural）、`writing-plans`、执行二选一（`subagent-driven-development` / `executing-plans`）；其余为支撑技能（TDD、调试、代码审查、worktree 等）
 - `UPSTREAM.md` —— 上游跟踪台账：逐项裁决 + 原因、同步待办区
 - `README.md` / `README.en.md` —— 面向用户：快速开始、工作流图、与官方的差异、安装方式（插件市场 + 覆盖式）
-- `.claude-plugin/` + `hooks/` —— 插件清单（plugin.json + marketplace.json）与 SessionStart 注入器；版本号三处统一：plugin.json / bootstrap 版本行 / README 安装校验针
+- `.claude-plugin/` + `hooks/` —— 插件清单（plugin.json + marketplace.json）与 SessionStart 注入器；版本号**七处统一**（plugin.json 为权威源，其余六处：marketplace.json / bootstrap 版本行 / 本文件版本行 / UPSTREAM.md 版本行 / README×2 安装校验针），一致性由 `tests/smoke.sh` 第 7 类断言机械守住
 - `LICENSE` / `NOTICE.md` —— MIT 许可（官方原文）+ 衍生声明
 - 设计背景（契约优先 / DAG 分层 / 审查门控分流 / 两条执行路径的分界判据 / Rulings / 指针化派发）：README「与官方的差异」+ 对应技能文件，此处不复述

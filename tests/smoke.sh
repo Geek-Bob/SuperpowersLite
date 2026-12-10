@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 最小结构冒烟测试：纯文件断言、零依赖。跑法：bash tests/smoke.sh
-# 覆盖 5 类机械约束（frontmatter 合法 / 文件引用存在 / 技能引用可解析 / 语言分层 / 测试场景不在 skills/）。
+# 覆盖 7 类机械约束（frontmatter 合法 / 文件引用存在 / 技能引用可解析 / 语言分层 / 测试场景不在 skills/ / 跨文件控制流一致 / 版本号七处一致）。
 # 判断类问题（规则语义、措辞形态）不在其列——那是审查的职责。
 set -u
 FAIL=0
@@ -46,5 +46,26 @@ done
 for f in $(find skills -name 'test-*.md' -o -name 'CREATION-LOG.md'); do
   fail "$f: 测试场景须放 tests/，不得留在 skills/ 下"
 done
+
+# 6. 跨文件/跨节控制流一致：同一件事在两处不得给出相反规则。
+#    2026-12-10 修的两个真实矛盾，机械可验，防下次同步时被官方措辞盖回去。
+grep -q '整体 spec-review 通过后' skills/requesting-code-review/SKILL.md && fail "requesting-code-review: code-review 被挂回 spec-review 通过之后（应与 spec-review 同轮派发）"
+grep -q '进入整体 code-review' skills/subagent-driven-development/spec-reviewer-prompt.md && fail "spec-reviewer-prompt: 顺序门控残留（应两侧同轮、finding 合并后 ONE fix）"
+grep -q 'existing project-local directory > path declared' skills/using-git-worktrees/SKILL.md && fail "using-git-worktrees: house form 的目录优先级与 Step 1b 相反"
+#    B6（同日第二批）：分类已内联在 bootstrap，brainstorming 只在 Architectural 加载。
+#    description 是路由面——它一放宽，正文改得再对也照样被全量加载，改动等于没做。
+grep -q '在任何创造性工作之前必须使用' skills/brainstorming/SKILL.md && fail "brainstorming: description 放宽回「任何创造性工作」（应只在 Architectural 触发，否则 B6 分类内联失效）"
+grep -q '先 brainstorming 分类' skills/using-superpowers/SKILL.md && fail "using-superpowers: 分类被挂回 brainstorming（应先用 bootstrap 内联三行分类）"
+
+# 7. 版本号七处一致：plugin.json 是权威源，其余六处必须跟上。
+#    v6.4.1-l2 发版曾漏同步 CLAUDE.md——漏改机械可验，不该留给人读。
+#    CLAUDE.md 与 UPSTREAM.md 含多个历史版本号，裸 grep 会被别处命中，故锚定版本行。
+VER=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' .claude-plugin/plugin.json | head -1)
+[ -n "$VER" ] || fail "plugin.json: 读不出 version"
+for f in .claude-plugin/marketplace.json skills/using-superpowers/SKILL.md README.md README.en.md; do
+  grep -qF "$VER" "$f" || fail "$f: 版本号未同步到 $VER（权威源 .claude-plugin/plugin.json）"
+done
+grep -qF "**Lite 版本：** \`$VER\`" CLAUDE.md || fail "CLAUDE.md: 版本行未同步到 $VER"
+grep -qF "**Lite 版本：** \`$VER\`" UPSTREAM.md || fail "UPSTREAM.md: 版本行未同步到 $VER"
 
 [ "$FAIL" = 0 ] && echo "smoke OK: $(ls skills/*/SKILL.md | wc -l) skills checked" || { echo "smoke FAILED"; exit 1; }

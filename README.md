@@ -5,7 +5,7 @@
 > **契约优先 · DAG 分层并行 · 强制 TDD · 审查门控分流 · 进度持久化**
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
-[![Based on](https://img.shields.io/badge/based%20on-Superpowers%20v5.1.0%20%E2%86%92%20v6.4.1-8A2BE2?style=flat-square)](https://github.com/obra/superpowers)
+[![Based on](https://img.shields.io/badge/based%20on-Superpowers%20v5.1.0%20%E2%86%92%20v7.0.2-8A2BE2?style=flat-square)](https://github.com/obra/superpowers)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](https://github.com/Geek-Bob/SuperpowersLite/pulls)
 
 <br>
@@ -68,7 +68,7 @@ claude plugin install superpowers@superpowerslite
 
 ## 🔄 工作流：三路径分档
 
-所有需求先经 `brainstorming` **分类**，路径名固定为 **Spike** / **Bounded** / **Architectural**。分类必须说出口，怀疑时走重的那条，中途发现复杂度只升不降。
+所有需求**动手前先分类**（分类规则在每会话注入的 `using-superpowers` 里，轻路径不必加载 `brainstorming` 正文），路径名固定为 **Spike** / **Bounded** / **Architectural**。分类必须说出口，怀疑时走重的那条，中途发现复杂度只升不降。
 
 | 路径 | 判定 | 产出 | 终点 |
 |------|------|------|------|
@@ -80,7 +80,7 @@ claude plugin install superpowers@superpowerslite
 
 ```mermaid
 flowchart TD
-    R["需求"] --> B{"brainstorming 分类<br/>（分类必须说出口）"}
+    R["需求"] --> B{"动手前分类<br/>（分类必须说出口）"}
     B -->|"可行性问题"| SP["Spike：汇报结论<br/>不写文档、不留代码"]
     B -->|"已有流程的小改动"| BD["Bounded：聊天内短设计<br/>🛑 确认 → TDD + code-review"]
     B -->|"新项目 / 新子系统 /<br/>改他人依赖的接口"| AR["Architectural"]
@@ -96,9 +96,10 @@ flowchart TD
 ```mermaid
 flowchart LR
     GATE{"审查门控"} --> SR["整体 spec-review<br/>（需求侧：永远跑）"]
-    SR --> CD{交付物含<br/>可执行代码？}
-    CD -->|"否（纯文档 / 技能）"| FIX["ONE fix：一次修完<br/>→ 逐条核对处置"]
+    GATE --> CD{交付物含<br/>可执行代码？}
     CD -->|"是"| CR["整体 code-review<br/>只审代码部分"]
+    CD -->|"否（纯文档 / 技能）"| FIX
+    SR --> FIX["两侧 finding 汇成一张清单<br/>ONE fix：一次修完<br/>→ 逐条核对处置"]
     CR --> FIX
     FIX -->|"核对通过"| FIN2["finishing：分支收尾"]
     FIX -.->|"仅「本次修复引入」的缺陷<br/>可开第二轮（上限 2）"| FIX
@@ -145,7 +146,7 @@ flowchart LR
 | `executing-plans` | 🆕 Native 内联执行（0 脚本，最省） |
 | `requesting-code-review` | 🔵 中文化 + 新增架构 / 文件职责检查点 |
 
-其余 8 个技能来自官方：`using-superpowers`、`test-driven-development` 为中文改写；其余 6 个（`verification-before-completion`、`systematic-debugging`、`dispatching-parallel-agents`、`receiving-code-review`、`using-git-worktrees`、`finishing-a-development-branch`）保持官方英文原文——与官方差异 ≤ 15 行，官方更新可直接套用。完整逐项裁决（采纳 / 拒绝 + 原因）见 [`UPSTREAM.md`](UPSTREAM.md)。
+其余 8 个技能来自官方：`using-superpowers`、`test-driven-development` 为中文改写；其余 6 个（`verification-before-completion`、`systematic-debugging`、`dispatching-parallel-agents`、`receiving-code-review`、`using-git-worktrees`、`finishing-a-development-branch`）保持官方英文原文——改动都是局部的，官方更新可直接套用（逐文件 diff 行数见 [`UPSTREAM.md`](UPSTREAM.md) 基线表）。完整逐项裁决（采纳 / 拒绝 + 原因）见 [`UPSTREAM.md`](UPSTREAM.md)。
 
 ---
 
@@ -186,7 +187,7 @@ cp -r SuperpowersLite/skills/* "$SP/$VER/skills/"
 
 # 校验：bootstrap 含三路径分类（Spike），executing-plans 已就位，且 Lite 已删的官方文件无残留
 grep -q "Spike" "$SP/$VER/skills/using-superpowers/SKILL.md" \
-  && grep -q "7.0.2-l2" "$SP/$VER/skills/using-superpowers/SKILL.md" \
+  && grep -q "7.0.2-l3" "$SP/$VER/skills/using-superpowers/SKILL.md" \
   && ls "$SP/$VER/skills/executing-plans/SKILL.md" \
   && [ ! -e "$SP/$VER/skills/writing-skills" ] \
   && [ ! -e "$SP/$VER/skills/brainstorming/scripts" ] \

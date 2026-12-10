@@ -162,7 +162,7 @@ Ready to implement <feature-name>
 | "I know `git worktree add` by heart; finding the native tool takes extra time" | When the platform already provides isolation (e.g. `EnterWorktree`, `/worktree`), using git creates a phantom state the harness can neither see nor manage. This is the #1 mistake — if a native tool exists, use it (Step 1a); don't skip 1a and jump straight to 1b's git commands |
 | "I'll just create the next worktree directly" | Without running Step 0 first you nest a worktree inside existing isolation. Run Step 0 detection before creating anything |
 | "The .gitignore entry can wait" | When a project-local worktree isn't ignored, its contents get tracked and pollute `git status`. Verify with `git check-ignore` before creating |
-| "I'll put the worktree wherever I like" | Arbitrary location creates inconsistency and violates project conventions. Priority: existing project-local directory > path declared in instruction file > default `.worktrees/` |
+| "I'll put the worktree wherever I like" | Arbitrary location creates inconsistency and violates project conventions. Priority: path declared in instruction file > existing project-local directory > default `.worktrees/` |
 | "The tests are red, but that's probably pre-existing" | You can't tell new bugs from pre-existing ones. Report the failures and get explicit permission to proceed |
 | "Baseline tests are a formality; no need to run them properly" | A clean test baseline must be verified. Skipping it means starting from unknown state, and new bugs cannot be attributed later |
 | "I'll install dependencies and run setup later" | Step 2 auto-detects and runs project setup; skipping it means starting with a broken environment |
