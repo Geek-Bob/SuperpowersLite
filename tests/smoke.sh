@@ -71,6 +71,9 @@ grep -q '公共类型（Domain Types、DTO、Props）' skills/brainstorming/SKIL
 #    endpoint / HTTP method / 状态码 classDiagram 画不出。
 grep -q '每个项目的设计文档必须包含此图' skills/brainstorming/diagram-driven-design.md && fail "diagram-driven-design: classDiagram 被挂回设计文档必含（应归计划层 Layer 0 契约任务）"
 grep -q '模块接口表' skills/brainstorming/diagram-driven-design.md && fail "diagram-driven-design: 模块接口表与 classDiagram 重合（同为签名），应只留 classDiagram"
+#    设计文档内容判据（2026-12-10）：只写模型猜不到或猜错代价高的东西。
+#    模型变强后，文档冗余成了阅读成本的主要来源——这条是防回退锚点。
+grep -q '模型猜不到' skills/brainstorming/SKILL.md || fail "brainstorming: 设计文档内容判据缺失（只写模型猜不到或猜错代价高的东西）"
 
 # 7. 版本号七处一致：plugin.json 是权威源，其余六处必须跟上。
 #    v6.4.1-l2 发版曾漏同步 CLAUDE.md——漏改机械可验，不该留给人读。
