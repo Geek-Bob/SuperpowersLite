@@ -8,7 +8,7 @@
     {
       "name": "superpowers",
       "description": "Superpowers Lite — 官方 superpowers 的中文轻量定制版：契约优先、分层并行、审查门控分流、零脚本",
-      "version": "7.0.2-l5",
+      "version": "7.0.2-l6",
       "source": "./",
       "author": {
         "name": "Geek-Bob"
