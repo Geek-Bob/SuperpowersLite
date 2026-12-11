@@ -74,6 +74,11 @@ grep -q '模块接口表' skills/brainstorming/diagram-driven-design.md && fail 
 #    设计文档内容判据（2026-12-10）：只写模型猜不到或猜错代价高的东西。
 #    模型变强后，文档冗余成了阅读成本的主要来源——这条是防回退锚点。
 grep -q '模型猜不到' skills/brainstorming/SKILL.md || fail "brainstorming: 设计文档内容判据缺失（只写模型猜不到或猜错代价高的东西）"
+#    设计文档骨架（2026-12-11）：决策摘要 + 需求功能设计 / 方案设计两层 + 四条归属规则。
+#    骨架保证每份设计文档同一形状；下次同步重译 brainstorming 时容易被当排版细节清掉。
+#    断言串只存在于骨架节内——第 5 步与「展示设计」也提到骨架名，用它们当锚点会漏掉整节被删的情况。
+grep -q '设计文档骨架（固定）' skills/brainstorming/SKILL.md || fail "brainstorming: 设计文档骨架缺失（章节形状固定是「每份文档同一形状」的保证）"
+grep -q '第一部分 需求功能设计' skills/brainstorming/SKILL.md || fail "brainstorming: 骨架缺「需求功能设计」层（需求与方案分层的锚点）"
 #    计划内容判据（2026-12-10）：与设计文档同形，避免犯同样的错。
 #    第二条防瘦身误删分层机制——契约任务永远 Layer 0 是分层并行的前提。
 grep -q '模型猜不到' skills/writing-plans/SKILL.md || fail "writing-plans: 计划内容判据缺失（只写模型猜不到或猜错代价高的东西）"
