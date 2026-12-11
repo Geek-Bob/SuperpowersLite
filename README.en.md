@@ -139,16 +139,16 @@ Every adoption and rejection of an upstream difference records its reason — ot
 | Item | Number |
 |------|--------|
 | Skills | **13** (upstream 15) |
-| Largest skill file | **17,273 bytes** — Claude Code truncates re-attached skills at 20,000 after compaction; anything past that is lost for the whole session |
+| Largest skill file | **14,744 bytes** — Lite's own red line is 16 KB (16,000 bytes); Claude Code truncates re-attached skills at 20,000 after compaction, so the red line keeps a 20% margin |
 | Replies you send, full Architectural run | **4** (measured; Lite's own older section-by-section approval took 8–10. **This is Lite before vs after** — upstream v7.0.2 also approves the design in one go, so it is not a difference vs upstream) |
 | Helper scripts | **0** — context blocking by rules (pointer dispatch + subagents run git diff themselves) |
-| Mechanical assertions | `bash tests/smoke.sh`, **7 categories, 48 assertions** |
+| Mechanical assertions | `bash tests/smoke.sh`, **8 categories, 49 assertions** |
 
 **Changing this repo?** The only verification command is `bash tests/smoke.sh` (pure file assertions, zero dependencies, exit 1 on failure). There is no `npm test` here — this is a skills repository: no build, no runtime code.
 
 Before a release, check every factual statement in `CLAUDE.md` and both READMEs (version lines, byte counts, skill inventory and responsibilities, difference table, ledger policy) — rule: hard constraint 4 in `CLAUDE.md`.
 
-**smoke guards what a human reader cannot see**: valid frontmatter / file references exist / skill references resolve / language layering / test scenarios out of `skills/` / **cross-file control-flow consistency** (contradictions / layer responsibility / pollution) / **version string consistent in seven places**. The last two come from real failures — a review-gate ordering contradiction once let code review be skipped entirely in silence (the two rules were never read together, so no human would catch it), and a release once missed a version sync. Every assertion is **negative-verified**: first confirm it catches the old text. An assertion that cannot fail is not an assertion.
+**smoke guards what a human reader cannot see**: valid frontmatter / file references exist / skill references resolve / language layering / test scenarios out of `skills/` / **cross-file control-flow consistency** (contradictions / layer responsibility / pollution) / **version string consistent in seven places** / **no skill file over 16 KB**. Cross-file consistency and the version string come from real failures — a review-gate ordering contradiction once let code review be skipped entirely in silence (the two rules were never read together, so no human would catch it), and a release once missed a version sync. 16 KB is Lite's own red line: the platform truncates at 20,000, so it keeps a 20% margin. Every assertion is **negative-verified**: first confirm it catches the old text. An assertion that cannot fail is not an assertion.
 
 Other cost ceilings held by rules: a **hard parallelism cap of 20** (a deterministic limit beats prose persuasion) and the **`FIX_BASE..HEAD` scoped diff** (post-fix verification looks only at that window, never re-reviewing the whole branch).
 

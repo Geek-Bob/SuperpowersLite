@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 最小结构冒烟测试：纯文件断言、零依赖。跑法：bash tests/smoke.sh
-# 覆盖 7 类机械约束（frontmatter 合法 / 文件引用存在 / 技能引用可解析 / 语言分层 / 测试场景不在 skills/ / 跨文件控制流一致 / 版本号七处一致）。
+# 覆盖 8 类机械约束（frontmatter 合法 / 文件引用存在 / 技能引用可解析 / 语言分层 / 测试场景不在 skills/ / 跨文件控制流一致 / 版本号七处一致 / 技能文件不超过 16 KB）。
 # 判断类问题（规则语义、措辞形态）不在其列——那是审查的职责。
 set -u
 FAIL=0
@@ -145,5 +145,12 @@ for f in .claude-plugin/marketplace.json skills/using-superpowers/SKILL.md READM
 done
 grep -qF "**Lite 版本：** \`$VER\`" CLAUDE.md || fail "CLAUDE.md: 版本行未同步到 $VER"
 grep -qF "**Lite 版本：** \`$VER\`" UPSTREAM.md || fail "UPSTREAM.md: 版本行未同步到 $VER"
+
+# 8. 技能文件字节数红线：Claude Code 压缩后重附技能截断在 20,000 字符，Lite 自定 16 KB（16,000 bytes）留余量。
+#    去掉 CR 再量——不同 checkout 的行尾不同，量的必须是同一份内容。
+for f in skills/*/SKILL.md; do
+  size=$(tr -d '\r' < "$f" | wc -c | tr -d '[:space:]')
+  [ "$size" -gt 16000 ] && fail "$f: $size bytes，超过 16 KB 红线"
+done
 
 [ "$FAIL" = 0 ] && echo "smoke OK: $(ls skills/*/SKILL.md | wc -l) skills checked" || { echo "smoke FAILED"; exit 1; }
