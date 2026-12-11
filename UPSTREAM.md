@@ -66,7 +66,7 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | **`awk '{print $1}'` → `cut -d' ' -f1`** | 7.0.0 | requesting-code-review | Claude Code 把 skill body 里的 `$1` 替换成参数词，带参数调用时 base-SHA 命令即废 |
 | **调试示例不再打印 secret 值** | 7.0.0 | systematic-debugging | `${IDENTITY:+SET}` 与 `env \| grep IDENTITY` 都把签名身份值回显进日志；改为只报是否设置 |
 | **压力测试场景移出 `skills/`** | 7.0.2 | `tests/systematic-debugging/pressure-scenarios/` | CREATION-LOG + 4 个 test-* 开头是「This is a real scenario. You must choose and act」，agent 中途检索到会当成真任务。smoke 增第 5 类断言守住（已做灵敏度验证） |
-| **步骤合格判据：恰好一个合理实现** | 6.4.2 | writing-plans | 「无歧义，不是完备」比时间估算更本质：测试步给名+断言、代码步给签名+文件+spec 值（body 由实现者写）、验证步给命令+通过输出、跨任务引用走 Produces/Consumes |
+| **任务合格判据：恰好一个合理实现** | 6.4.2 | writing-plans | 「无歧义，不是完备」比时间估算更本质。**2026-12-10 第六调改了适用对象**：原判据按步骤三分（测试步给名+断言 / 代码步给签名+文件+spec 值 / 验证步给命令+通过输出），步骤字段已删——Produces 给签名+文件、验收标准给交付物状态（含 spec 值）、跨任务引用走 Consumes |
 | **篇幅比例自审（Proportion）** | 6.4.2 | writing-plans | 计划几倍长于 spec 就是代码转录——直接钉住 Lite「计划是契约不是代码副本」的核心 |
 | **问问题纪律** | 7.0.2 | brainstorming | 只在答案会改变构建内容、且现有材料没回答时才问；没说 why 先问 why；有可命名的选择给选项+推荐；不问流程问题。官方实测 filler questions 41→23 |
 | **`.superpowers/sdd/.gitignore` 只在不存在时创建** | 7.0.0 | SDD | 每次覆盖会毁掉仓库自己提交的版本（例如要跟踪某些产出） |
@@ -110,7 +110,7 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | 全库压缩运动 | fork 时已删（Lite 天然更简） |
 | writing-good-tests | Lite 重写版（66 行 vs 官方 198） |
 | **三档工作量分类** | 官方 v7.0.0「quick clear task / small change in chat / design document」= Lite 的 Spike / Bounded / Architectural（fork 前自研，官方晚半年走到同一处） |
-| **计划记录决策而非代码转录** | 官方 v6.4.2 的核心改动 = Lite 的核心差异。官方实测计划耗时降至 1/4、token 降至 1/3、9/9 通过缺陷探针；**Lite 更严**——官方仍允许签名 + 算法 body，Lite 步骤只写测试描述与验收标准 |
+| **计划记录决策而非代码转录** | 官方 v6.4.2 的核心改动 = Lite 的核心差异。官方实测计划耗时降至 1/4、token 降至 1/3、9/9 通过缺陷探针；**Lite 更严**——官方步骤仍允许签名 + 算法 body，Lite 任务不写步骤（签名在 Produces、验收标准写交付物状态） |
 | **审计一轮、修完继续** | 官方 v6.4.2 writing-plans「fix them inline. No need to re-review」+ v7.0.0 builder check「That's the only round of questions」= Lite 2026-09-30 的收敛哲学 |
 | **未闭合代码围栏防护** | 官方 v7.0.2 修 task-brief 把 177 行任务读成 1,159 行；Lite 零脚本，用规则覆盖（「计划含代码围栏时先确认命中行不在围栏内」） |
 | **技能抗压缩** | 官方 v7.0.1 拆 references/ + 加 20,000 bytes 测试；Lite 用瘦身达标（全库最大 14,767 bytes），两条路同一目标 |
@@ -358,6 +358,144 @@ smoke 第 6 类再加 2 条防回退断言（不得写「每个项目的设计�
 **技能缺口：规则没约束「写多细」。** 契约四条本身都不细——冗余来自模型自己过度产出，技能拦不住。**处置**：①「文档化」段加**内容判据**——只写**模型猜不到、或猜错代价高**的东西；不写 API 用法与标准库细节、常规类型选择、MIME / 单位这类映射、测试分层、复述项目已有的规则文件（引用路径即可）。② **扩展自审 YAGNI 维**而非新增第 9 维（判据 1）：现只管「未被要求的功能、过度设计」，加上「写进文档的**模型自己会做对**的内容」。smoke 第 6 类加 1 条防回退断言，TDD 走完 RED→GREEN→负向验证。
 
 **预期**：那份 spec 按新规则重写约 690 → 350–400 行（§6 压到 40–60、§7 到 15、§8 到 15、§10 到 5），决策与边界一节不缩水。**不动那份 book spec**——它是用户项目文档。
+
+### 同轮第四调：计划内容判据 + writing-plans 瘦身
+
+用户：「writing-plans 技能是教模型写计划文档…是不是写太细，有些不描述本身模型写计划文档也知道…计划文档也只需要写模型不知道的，我们要规定明确的，写模型猜不到、或猜错代价高的东西。**避免和 brainstorming 技能犯同样的错**」。
+
+**同错复发的原因：判据只加在设计层。** 上一调给 brainstorming 加了内容判据，但 writing-plans 的模板与自审仍在要求写细——模板里的 TDD 五步、需求描述的「3-5 句话」、自审只查「几倍于 spec」而不查「模型自己会做对的」。判据碎片化 = 设计层瘦了、计划层照旧。
+
+**处置**：① 概述段加**计划内容判据**（与设计文档判据同形，针对计划）：只写契约签名、验收标准、逐字精确值（Global Constraints）、Review Focus 的失效模式、任务边界与依赖；不写 TDD 流程步骤、常规 API 用法与标准库细节、函数体与实现逻辑、复述 spec（给章节锚点即可）。② 删模板里的 TDD 五步（第二副本，实现者加载 TDD 技能就有），步骤示例改为与「一步合格判据」同构的三分（测试步 / 代码步 / 验证步）。③ 删「3-5 句话」字数规定（prompt-audit 1c 过度规定：字数不是判据）。④ **扩展自审「篇幅比例」维**而非新增第 8 维（判据 1），加「有没有写模型自己会做对的内容」。⑤ smoke 第 6 类加 2 条：内容判据必须存在；**契约任务永远 Layer 0 的分层不变量必须存在**——后者对当前树不失败，所以单独做负向验证（临时删该句 → smoke FAIL → 恢复），证明它不是永不失败的空断言。
+
+**顺带修掉的真实缺陷**：头部模板写「步骤使用 checkbox 语法进行跟踪」，正文却写「步骤用纯有序列表、验收标准用 checkbox」——两处相反，照模板抄就会错。已改为只说验收标准用 checkbox。另把「任务的合格形态」里的字段名 `Spec Reference` 统一为模板的「设计文档索引」（grep 确认无外部调用点）。
+
+**瘦身**（用户：「改动的技能的文件大小超过 10KB，我们就应该要瘦身了」）：14,926 → **12,506 bytes**（−16%）。删的是 8 组重复（不写实现代码 / Consumes 精确 Task 编号 / 设计文档索引锚点 / 同层可并行 / Global Constraints 逐字精确值 / Review Focus 测试钉住 / 验收标准 vs 步骤）与模型本来就知道的（worktree 提及——writing-plans 不执行代码；门控与执行交接的两处固定话术模板；官方 eval 论证句归台账；文件结构第一条常识）。**保留**：计划头部模板、任务结构模板、分层表模板、自审 7 维表、两条建边规则 + 不变量、Rulings 三字段格式、「空区即无裁决」、需求描述的反例、执行方式推荐判据表、Review Focus「由测试钉住而非只让审查员多看」的机制论证。
+
+**裁决：改造层技能比官方同期大才是冗余信号，绝对值不是。** 用户提的「>10KB 就瘦身」会误伤——实测三个 >10KB 的改造层技能里只有 writing-plans 比官方大：
+
+| 技能 | 与官方 v7.0.2 的差 |
+|---|---|
+| writing-plans | **+44% → +21%**（14,926 → 12,506 vs 官方 10,335） |
+| brainstorming | −11% |
+| subagent-driven-development | −24% |
+| executing-plans | −48% |
+
+剩下的 +21% 是 Lite 独有机制（Rulings 三字段格式、Global Constraints / Review Focus 三节、分层规则、DAG 机械核对、蓝图范围检查），官方没有——不是冗余，不为凑数字删机制。
+
+### 同轮第五调：模板自示范重复
+
+用户问「计划文档头部和任务结构是否合理，是否需要优化」。评审结论：**两个模板都需要优化，核心问题不是字段多，而是模板自己示范了判据禁止的重复**——模型照抄模板，比技能正文里的任何重复都更直接地导致「计划写太细」。
+
+**任务结构**（问题最重）：A 验收标准与步骤在模板里逐字重复（验收标准「插入记录并返回 id」≈ 步骤「插入后返回 id」；验收标准「所有测试通过：`npx vitest …`」= 步骤「验证：`npx vitest …` 全绿」）· B 「目标」是「需求描述」的摘要副本，且「任务的合格形态」不检查它——它自己不合法 · C Produces.文件 与「文件」字段边界不清 · D **任务边界无字段承载**（判据要求写边界，依赖有 Consumes、边界没有字段）· E 示例内部三套命名、两处测试路径不一致。
+
+**头部**：F 文件结构映射与各任务「文件」字段是同一份数据的两副本，**无一致性校验**（自审里没有这一项）· G Review Focus 模板强制 5 条 vs 自审「空节意味着检查过没找到」——模板与自审矛盾，「5 类」本身也是数字规定 · H 内容判据与头部字段冲突（判据禁「复述 spec」，头部却要「架构：[2-3 句话]」「技术栈」；刚删了「3-5 句话」却留着「2-3 句话」）。根因：判据没区分**头部是人的索引**、**任务章节是实现者的载荷**。
+
+**处置**：① 判据加适用面——严格作用于任务章节，头部允许方案摘要与技术栈。② 删「目标」字段并入标题（`### Task N: [组件名称] — [一句话交付什么]`）。③ 验收标准 = **交付物状态**（`- [ ]`，可外部验证、不含命令），步骤 = **实现路径**（测试覆盖哪几条验收标准、签名、验证命令），**同一件事只写一遍**。④ 新增 `**不做：**` 字段承载任务边界。⑤ Produces.文件 注明「只列下游会 Read 的契约文件，测试文件不进」。⑥ 示例统一到 `conversation` 一套命名与路径。⑦ 文件结构映射**保留**并加自审机械核对项（映射表文件集合 == 各任务「文件」字段并集）——它是唯一能发现「文件没有归属任务」这种全局遗漏的视图。⑧ Review Focus 模板改 1 条占位 +「没找到就留空，别凑数」，删「5 类」。⑨ 架构字段删字数规定。
+
+**执行中发现原方案不足并修正**：原方案第 2 项写「步骤保留测试名 + 断言」，但示例照样逐字重述验收标准——重复只是换了个位置。改为**测试步指明覆盖哪几条验收标准、测试名自拟**，并同步改「一步的合格判据」与自审「篇幅比例」维里残留的「测试名与断言」（否则判据与示例矛盾）。
+
+**连带修改**（方法学第 10 条：改产出物要求时查三处——正文、附属文件、自审表）：`subagent-driven-development/implementer-prompt.md` 的「背景上下文」加「含计划里本任务的『不做』边界」——字段加了不传下去等于没加。
+
+smoke 第 6 类加 3 条防回退断言（不得有「目标」字段 · 不得有「5 类」· 必须有「不做」），TDD 走完 RED（3 条全 FAIL）→ GREEN → 负向验证（换回 HEAD 版本 → 4 条 FAIL）。字节数 12,506 → 12,823（+317，换来字段与分工清晰）。
+
+### 同轮第六调：删步骤字段
+
+用户：「任务里面的**步骤：**没意义呀，本身每个任务就是可交付、可验收的任务」。
+
+**判断成立**——三条内容逐条查归属：测试步「覆盖上面三条验收标准」= 指向验收标准，零新增信息（第五调把它改成指向，等于自己承认它没信息）；代码步的签名是**契约**，位置错了，应归 Produces；验证步的跑命令模型自己会做对，特殊命令归 Global Constraints（已有「CLI 精确语法」项）。
+
+**连带代价**：`executing-plans` 的执行模型整节建立在步骤上（「### 2. 按步骤做」/「计划的步骤已是 RED→GREEN 顺序」/「每个跑命令的步骤都有 `Expected:` 行」/「提交按计划的提交步骤来」/ 完成契约两条证据「章节点名的每个测试都存在」「每条 `Expected:` 都比对过」）。SDD 侧无依赖。**裁决：删步骤，executing-plans 执行模型改为按验收标准**（用户从三个选项中选定）。
+
+**处置**：① writing-plans 删「步骤」字段与「验收标准 vs 步骤」分工注释；方法签名并入 Produces「模块」项；「一步的合格判据」→「一个任务的合格判据」；Review Focus 模板「写进该任务自己的步骤」→「验收标准」；自审「步骤扫描」→「任务扫描」。② executing-plans 6 处：按步骤做 → 按验收标准做；RED→GREEN 顺序 → 逐条实现验收标准、先写失败测试并亲眼看它失败；`Expected:` 行 → 跑项目测试命令比对验收标准；「步骤与 spec 矛盾」→「验收标准与 spec 矛盾」；「提交按计划的提交步骤来」→「每任务完成即提交」；完成契约两条证据改为「验收标准点名的每个行为都有测试覆盖」「每条验收标准都对照真实输出核实过」。③ smoke 第 6 类加 2 条（writing-plans 不得出现 `**步骤：**` · executing-plans 不得出现 `Expected:`）。
+
+**README×2 与台账同属必改面**：差异表「Lite 步骤只写测试描述与验收标准」已过时——Lite 现在没有步骤。README×2 改为「Lite 任务不写步骤：契约签名在 Produces，验收标准写交付物状态」；「步骤判据」→「任务判据」；台账「已采纳」表的「步骤合格判据」条目同步改适用对象。
+
+**放弃官方 `Expected:` 机制是裁决，不是遗漏**：官方 v7.0.2 的计划步骤带 `Expected:` 行、executing-plans 逐步比对。Lite 删除它，因为验收标准已承担同一角色（完成契约逐条核实），且步骤本身是任务内部的实现路径——属实现者。下次同步时官方若仍带 `Expected:`，**不要照搬回来**，除非能证明「逐步比对」拦住了验收标准拦不住的缺陷。
+
+字节数：writing-plans 12,823 → 12,311；executing-plans 9,372。
+
+### 同轮第七调：逐级职责——计划层不提蓝图
+
+用户：「任务计划就不应该引用蓝图，因为任务计划是对功能设计文档的拆解，只对设计文档负责，只有设计文档才可能引用蓝图，他们是逐级应用关系，必须职责清晰」。
+
+**原句的隐含问题**：「设计文档引了蓝图（三层结构）时，计划不重复蓝图内容」——它**假设计划作者会看到蓝图**，于是要规定「不重复」。职责边界因此模糊：计划技能里出现蓝图，等于承认计划与蓝图有直接关系。
+
+**逐级链**：蓝图（产品战略）→ 设计文档（子项目功能需求 + 技术方案 + 契约，含边界声明里的蓝图路径）→ 计划（任务拆解 + 验收契约）。**计划只读设计文档，不该知道蓝图存在。**
+
+**处置**：删 writing-plans「范围检查」段的蓝图句；该段只剩多子系统拆分判据（与蓝图无关，保留）。smoke 第 6 类加 1 条逐级职责守护——writing-plans 不得出现「蓝图」。**加断言而非只删句子**：逐级职责是机械可验的边界，不该靠人读；下次同步若官方措辞或 Lite 自己的补充把蓝图带回计划层，断言会拦住。
+
+全库复核：brainstorming 13 处蓝图引用（正常，设计层是蓝图的下游）· writing-plans 1 处（已删）· SDD / executing-plans 0 处。
+
+字节数：12,311 → 12,161。
+
+## 技能全量审查（2026-12-11）
+
+用户：「把技能按流程看一遍…审查维度你自己定，越充分越好，一轮完成所有维度审查。重点审查改动大的」（基线表 diff ≥85 的 7 个改造层技能）。**7 个 SKILL.md + 6 个附属文件（104 KB）全部精读**，按流程链（bootstrap → brainstorming → writing-plans → SDD / executing-plans → 审查门控 → TDD）顺序读，跨文件矛盾才浮出来。
+
+**审查维度（13 项）**：跨文件控制流一致 · 逐级职责边界 · 内容判据自洽 · 模板自示范重复 · 判据 vs 自审表 · 数字规定 / 固定话术 / 输出编排 · 机械可验性 · 同一文件内冗余 · 语言分层 · 压缩红线 · description 路由面 · 前置依赖（字段/机制是否还存在）· 门控一致性。
+
+**P0 真实矛盾 8 项**（全修）：
+
+| # | 问题 | 为什么严重 |
+|---|---|---|
+| 1 | `grep -n "^### Task N:"` 是**字面量占位符**（SDD:45 · implementer-prompt:17,:33 · executing-plans:48）——计划里是 `Task 0`/`Task 1`，按字面 grep 匹配不到任何行。SDD:45 括号里的说明（「N 精确匹配」）证明作者意图是替换 N，但命令写成了字面量 | **两条执行路径的取任务入口都靠它**，照抄即失效。改成 `grep -n "^### Task [0-9]"` + 说明「N 处填实际编号」 |
+| 2 | **BASE 两套定义并存**：记录侧 `git rev-parse HEAD`（SDD:17「每任务派发与整体审查的 BASE 都用它」· EP:28）vs 审查侧 `git merge-base origin/main HEAD`（SDD:108 · EP:103 · spec-reviewer:19 · requesting-code-review:28）。SDD 同一文件内两句相反 | 续跑场景（分支已有前序 commit）两者不等；spec-reviewer 模板 :19 要 merge-base、:50 要「派发前记录的」，执行者不知道传哪个。**统一为 merge-base**（语义 = 整个分支相对 main 的改动） |
+| 3 | requesting-code-review 的**示例示范了已废弃的「每任务审查」**：Task 2 完成后请求审查 + `git log --oneline \| grep "Task 1"` 取 BASE + 单任务范围 | 三处错：每任务审查（Lite 已删）· commit message grep 取 BASE（与 :28 矛盾且脆弱）· 单任务范围（与「整体 code-review 看全量 diff」矛盾）。**整节删除** |
+| 4 | 红线「绝对禁止：与有效的技术反馈争论」vs 下文「如果审查员错了：用技术理由反驳」 | 字面相反。加限定「与**正确**的技术反馈争论（无技术理由的反驳）」 |
+| 5 | code-reviewer.md「审查员返回」漏了模板自己要求的「搁置判定」「结论冲突」，示例输出同样只有五节 | EP:118 与 SDD:126 都承诺逐条裁决搁置清单——审查员不输出，承诺落空。补进返回行与示例 |
+| 6 | spec-reviewer-prompt.md 要求「认可优点」但输出格式没有优点节；返回行还漏了「无法从 diff 判定」「结论冲突」 | 模板内部矛盾。补「**优点：**」节与返回行 |
+| 7 | brainstorming「为所选路径的**每一项**创建任务」vs using-superpowers「只为需要独立执行的工作建任务，**不为每个 checkbox 建一个**」 | 两技能对同一件事给出相反规则。改前者 |
+| 8 | executing-plans「用『亲眼看它失败再通过』的测试证明**每一步**」 | 第六调已删步骤字段，措辞残留 |
+
+**P1 残留 / 断链 6 项**（全修）：① **classDiagram 规范断链**——brainstorming:143 与 diagram-driven-design:147 都声明「classDiagram 归计划层 Layer 0 契约任务」，writing-plans 全文却无 `classDiagram`、也无该文件引用，使用者拿不到规范。补引用 ② SDD:18「计划写着『先写失败测试』不构成豁免」指的是已不存在的计划内容 ③ implementer-prompt「TDD 证据（本任务要求 TDD 时必填）」与强制加载 TDD 矛盾 ④ implementer-prompt 引用 SDD「模型选择」节，实际叫「模型分档」 ⑤ implementer-prompt 残留 writing-plans 瘦身时删掉的「代码量控制在一次能完整理解的范围内」常识句 ⑥ spec-reviewer 取 Plan 字段清单漏了第五调新增的「不做」。
+
+**P2 冗余 6 组**（5 组修，1 组不动）：TDD 删红旗 13 条（每条都是合理化表左列的复述）+ 删「示例：Bug 修复」（第三组代码示例，前两组的重复演示）+ 删一处「没有商量余地」· requesting-code-review 删示例节、压缩开头段、删与「何时请求」重复的一行 · brainstorming 删与蓝图节重复的一行、压缩分类前言 · executing-plans 删与 Setup 重复的一行并统一表格格式 · using-superpowers 压缩 EXTREMELY-IMPORTANT 块、删与分类三行重复的流程链。**SDD 不动**：合理化表的功能是拦住偷懒念头（规则说「该怎么做」，表说「这样想就是在找借口」），与规则表述不同；`:60` 一段 8 个要点拆段不省字节。
+
+**P3 机械守护 7 条**（全加，逐条 RED 验证）：不得出现 `grep -n "^### Task N:"` · SDD/EP 不得用 `git rev-parse HEAD` 记 Base SHA · code-reviewer「审查员返回」必须含「搁置判定」· spec-reviewer 输出格式必须含「优点」· brainstorming 不得出现「每一项创建任务」· executing-plans 不得出现「证明每一步」· writing-plans 必须引用 classDiagram。
+
+**已核对无问题**：版本号七处 · 文件与技能引用 · 语言分层 · 全库 < 20,000 B（最大 SDD 14,997）· 门控数与 README「4 次回复」一致 · 模型分档三方一致 · 可变面授权三方一致 · TDD 强制加载四方一致 · 「搁置判定 / 结论冲突 / Minor 重判」在审查员模板与控制器收尾之间都有兑现条款。
+
+**字节数**：TDD 9,798 → 8,899 · requesting-code-review 3,934 → 3,179 · using-superpowers 3,892 → 3,637 · brainstorming 13,487 → 13,330 · executing-plans 9,372 → 9,385（BASE 改写）· writing-plans 12,161 → 12,366（classDiagram 引用）· SDD 14,953 → 14,997（grep 与 BASE 改写）。
+
+## 断链普查（2026-12-11）
+
+用户：「有没有文件断链，技能流程断链，看看，多余没用的 MD 文件有吗」。
+
+**普查方法**：全仓 `.md` 引用存在性（`](../x.md)` + 反引号路径）· 反向索引（每个文件被谁引用）· 章节引用核对（「见上文『X』」「见 X 节」）· 流程入口核对（每个技能在流程链上被谁指向）。
+
+**文件断链：0。** 初筛 8 条全是误报——5 条是输出路径模板（`docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`、`.superpowers/sdd/<plan-slug>/task-N-report.md`）、2 条是 gemini-tools.md 里相对**技能目录**的引用（`superpowers:subagent-driven-development` 的 `./implementer-prompt.md`）、1 条是 `~/.gemini/GEMINI.md`。章节引用逐条核对全部有效；`hooks/session-start` → `using-superpowers/SKILL.md` 有效；10 个附属文件与 13 个 SKILL.md 都有引用者。
+
+**流程断链 3 处**：
+
+① **技能名裸用**——`finishing-a-development-branch` 在 SDD:92、spec-reviewer-prompt:173、requesting-code-review:52 是裸名，只有 executing-plans:106 用 `superpowers:` 前缀。Skill 工具调用要完整名。三处补前缀。
+
+② **两个技能无流程入口**——`receiving-code-review` 全仓零提及（除自身 frontmatter）；`dispatching-parallel-agents` 只出现在 using-superpowers 的「实现类」列表里。description 是路由面、模型能自行判断，所以不是硬断链；但 SDD 的 ONE fix 与 executing-plans 的「❌ → 自己修」正是 receiving-code-review 的精确触发点，不指向它等于把它的存在价值让给运气。两处补指向。dispatching-parallel-agents 与 SDD 同层并行场景重叠，**不动**——留给 description 路由。
+
+③ **brainstorming 的 Spike/Bounded 清单是死内容，且丢了条规则**——brainstorming 的 description 明说「Spike / Bounded 不必加载本技能」，而 Spike 5 步、Bounded 5 步只存在于它里面；Architectural 加载时用不到（只升不降）。**更严重的是 Bounded 第 5 步带着 using-superpowers 没有的规则**：「交付物纯文档 / 技能时跳过 code-review」——Bounded 不再加载 brainstorming 后，这条分流规则就没人说了，Bounded 交付纯文档会被派 code-review 审 Markdown。处置：规则补进 using-superpowers 的 Bounded 行（含「不写计划文档」），brainstorming 删两份清单、终端状态段只留 Architectural。**保留**三条路径表与 Red Flags——中途升级需要路径表对照，Red Flags 是通用防借口表。
+
+**多余 MD**：git 跟踪的 32 个 `.md` 全部有用途（13 SKILL + 10 附属 + 5 测试夹具 + CLAUDE / NOTICE / README×2 / UPSTREAM）。工作区已 gitignore 的：`superpowers-main/`（官方 v7.0.2 副本，**对照基线，保留**——台账 diff 数字依赖它）· `.superpowers/compare/`（2026-09-24 四轮对比报告，基线已变两次，可删）· `docs/superpowers/plans/`（2 个 2026-09-23 旧计划，可删）· `superpowers-main.zip`（已解包，可删）。**删这些不在本次授权范围**——只报告。
+
+**断言 7 条**（RED 7 条 FAIL → GREEN）：三文件必须用 `superpowers:finishing-a-development-branch` · using-superpowers 必须含「跳过 code-review」· SDD/EP 必须指向 `superpowers:receiving-code-review` · brainstorming 不得有 Spike/Bounded 步骤清单。
+
+**字节数**：brainstorming 13,330 → 12,247（−1,083）· using-superpowers 3,637 → 3,737（+100）。
+
+## 污染清理（2026-12-11）
+
+用户：「skill 不应写污染的句子，比如 ledger / progress.md 这些要求没意义，整个流程中应该把一些和流程不相干的上下文删除干净」。
+
+**污染的判据**：禁令把模型原本不知道的概念**引进**上下文——`ledger` / `progress.md` 这两个词，模型不读技能根本不会想到；写「禁止」等于先教它有这东西。**模型本来不会做的错事不需要禁止**。这是 prompt-audit 1e（禁令簇）在技能层的形态。
+
+**A 禁令引入概念（3 处）**：writing-plans Rulings 区「禁止引入：完整 Ledger、progress.md、逐任务历史」→ 改正面「只记裁决：一行一条，不写逐任务历史与进度流水账」（保住「Rulings 不是流水账」的边界，不提文件名）· SDD 产出隔离段删「禁止 ledger / progress.md…再造一份只会制造第二个会不同步的真相源」· executing-plans 合理化表删「建个 ledger 记进度」整行（借口 + 禁令双重污染）。
+
+**B 元信息 / 跨技能对照说明（4 处，模型用不上）**：using-superpowers 版本行删「（基于上游 superpowers v7.0.2 · 完整裁决台账见仓库 `UPSTREAM.md`）」——每会话注入一次，模型读不到台账；版本号本身是发版校验针，保留 · spec-reviewer「（与官方 reviewer 模板一致）」· executing-plans「（与 SDD 分档一致）」· SDD「（裁决理由见 UPSTREAM.md『Lite 独有』）」。
+
+**C 历史数据 / 裁决理由（6 处，该在台账）**：implementer-prompt「有真实会话的派发 prompt 达 42k 字符，其中 99% 是粘贴的历史」· SDD「Opus 5 比前代更爱派子代理，确定性上限比散文劝诫可靠」· spec-reviewer 三段「为什么」（diff 进主上下文浪费 token / 为什么禁 `HEAD~1` / 为什么禁裸 `origin/main`——SDD:106-110 已是同一规则的完整版，这是第二副本）· executing-plans「为什么内联」整段（执行交接时已选定内联，执行者不需要选型论证）· SDD「与 Native 内联的完整对比与选择判据见 writing-plans 执行交接节」（SDD 已加载时选择已定）· TDD「这不是『少看一眼』——…下面『任何失败都要按名报告』的要求不变，变的只是获取方式」（为不存在的旧行为辩护）。
+
+**D 保留（不是污染）**：所有**模型真会做的错事**的禁令——伪造派发、补症状、改工作树、嵌套派发、粘 diff 进 prompt、读整个计划、发明接口、预判 finding、推翻已采纳裁决、用 `HEAD~1` 当 BASE（Git 常见做法，括号里的后果说明留着让它不绕过）· Windows `/tmp` 陷阱（TDD:172，模型不知道这个平台差异）· `git clean -fdx` 说明（压缩保留，防止报告丢失时误判 BLOCKED）。
+
+**断言 3 条**（RED 3 条 FAIL → GREEN）：技能文件不得出现 `ledger` / `progress.md` · 不得出现 `UPSTREAM.md` 引用 · 不得出现「与官方 / 与 SDD / 与 Native / 与上游…一致」这类跨技能对照说明。
+
+**字节数**：SDD 15,106 → 14,744 · executing-plans 9,385 → 8,918 · spec-reviewer-prompt 9,503 → 8,941 · implementer-prompt 9,283 → 9,099 · TDD 8,899 → 8,718 · using-superpowers 3,737 → 3,655 · writing-plans 12,366 → 12,329。合计 −1,875 bytes。README×2 的「最大技能文件」同步到 14,744。
 
 ---
 

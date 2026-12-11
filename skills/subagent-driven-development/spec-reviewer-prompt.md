@@ -12,12 +12,6 @@
 | 用 `HEAD~1` 当 BASE | 派发前记录的 BASE SHA |
 | 粘贴实现代码全文 | 计划文件路径 + 由子代理按需 Read 文件 |
 
-**为什么：** diff 内容进主上下文纯属浪费 token。让子代理自跑 `git diff --stat BASE..HEAD` 看全景、再按文件 `git diff -- <path>` 分批读，控制器只传 BASE/HEAD SHA，不代劳。
-
-**为什么禁 `HEAD~1`：** 多 commit 任务用 `HEAD~1` 当 BASE，会静默丢弃前序 commit 的改动——审查员只看到最后一个 commit，漏审。必须用派发前记录的 BASE SHA。
-
-**为什么禁裸 `origin/main`：** 分支点之后 main 前进过，裸 `origin/main` 会把 main 的新文件显示成**幻影删除**。整体审查的 BASE 用 `git merge-base origin/main HEAD`。
-
 **通用契约：** 无开场白契约与禁止嵌套派发（定义见 SKILL.md），prompt 正文内已重述。
 
 **目的：** 在**所有任务完成后**，对照 SPEC 和 Plan，验证整个分支的实现是否完整覆盖所有需求、任务间接口是否一致、是否存在范围蔓延。
@@ -45,7 +39,7 @@ Task 工具 (general-purpose):
     ## 输入
 
     **SPEC 文档：** [SPEC 文件路径]
-    **Plan 文档：** [PLAN 文件路径] —— 自行 Read 该文件，取其「执行分层」表 + 每任务描述 + Produces/Consumes + 验收标准
+    **Plan 文档：** [PLAN 文件路径] —— 自行 Read 该文件，取其「执行分层」表 + 每任务描述 + Produces/Consumes + 验收标准 + 「不做」边界
 
     **BASE SHA：** [派发前记录的 BASE SHA]（**不是 `HEAD~1`**）
     **HEAD SHA：** [HEAD SHA]
@@ -116,6 +110,9 @@ Task 工具 (general-purpose):
 
     **状态：** 通过 | 发现问题
 
+    **优点：**
+    - [哪些做得好]
+
     **问题（如有）：**
     - [任务 X, 验收点 Y 或 SPEC 章节 Z]：[具体问题] - [为什么对交付有影响] - [建议修复方向]
 
@@ -134,7 +131,7 @@ Task 工具 (general-purpose):
     - 按实际严重程度分类（覆盖度 > 一致性 > 范围蔓延）
     - 具体明确（引用 Task 编号 + 验收点 + file:line）
     - 解释每个问题为什么重要
-    - 认可优点（与官方 reviewer 模板一致）
+    - 认可优点
     - 给出明确结论（通过 / 发现问题）
 
     **禁止：**
@@ -159,7 +156,7 @@ Task 工具 (general-purpose):
     - **无法判定就明说：** 需求落在未改动代码或横跨任务时，列进「无法从 diff 判定」并继续审其余部分，不要中断。
 ```
 
-**审查员返回：** 状态（通过 / 发现问题）+ 问题列表（含 Task 编号 + 验收点引用 + 修复方向）+ 建议
+**审查员返回：** 状态 + 优点 + 问题列表（含 Task 编号 + 验收点引用 + 修复方向）+ 建议 + 无法从 diff 判定 + 结论冲突
 
 ## 控制器 后续动作
 
@@ -167,5 +164,5 @@ Task 工具 (general-purpose):
 
 | 审查结果 | 动作 |
 |---------|------|
-| ✅ 两侧均无 finding | 进入 `finishing-a-development-branch` |
+| ✅ 两侧均无 finding | 进入 `superpowers:finishing-a-development-branch` |
 | ❌ 任一侧有 finding | 两侧 finding 汇成一张清单 → ONE fix：全部打包给**同一个**新实现者（附两份审查报告 + 指派"修复 Task X 的 Y 问题" + 原始任务描述）→ **逐条核对处置（已修 / 判不成立 / 延后），不重跑审查** |

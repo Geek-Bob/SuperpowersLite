@@ -7,15 +7,15 @@ description: 派子代理逐任务执行实施计划（任务基本独立）时�
 
 派子代理执行计划，逐层并行；所有任务完成后过审查门控——需求侧 `spec-review` 永远跑，质量侧 `code-review` 仅当交付物含可执行代码时跑。
 
-**前提：任务基本独立。** 紧耦合任务不适用本技能（executing-plans 同样不适用）——手工执行，或回头 brainstorming。与 Native 内联的完整对比与选择判据见 writing-plans 执行交接节。
+**前提：任务基本独立。** 紧耦合任务不适用本技能（executing-plans 同样不适用）——手工执行，或回头 brainstorming。
 
 ## Setup
 
 1. 计划已获用户确认——未确认，停止。
 2. 用 `superpowers:using-git-worktrees` 创建或校验隔离工作区。**未经用户明确同意，绝不在 main/master 上开始实现。**
 3. 通读计划，记下 Global Constraints，逐任务建 todo；计划点名了 Spec 就也读它——计划内部冲突对照 spec 裁决。读不到 spec 在最终报告记一句，据之所做裁决标为临时。
-4. `git rev-parse HEAD` 记录 Base SHA——每任务派发与整体审查的 BASE 都用它。
-5. 第 1 个任务前加载 `superpowers:test-driven-development`，它管辖每个任务的每一步；计划写着「先写失败测试」不构成豁免。
+4. `git merge-base origin/main HEAD` 记录 Base SHA——每任务派发与整体审查的 BASE 都用它。
+5. 第 1 个任务前加载 `superpowers:test-driven-development`，它管辖每个任务；计划没提 TDD 不构成豁免。
 
 ## 控制器纪律
 
@@ -42,7 +42,7 @@ description: 派子代理逐任务执行实施计划（任务基本独立）时�
 | 相关 Ruling | `## Rulings` 区涉及本任务 Consumes / 文件的历史裁决，没有则省略——Rulings 在计划头部、不在任务窗口内，实现者自己看不到 |
 | 报告路径 | `.superpowers/sdd/<plan-slug>/task-N-report.md` |
 
-**行号现场解析，不硬编码：** `grep -n "^### Task N:" <计划文件>`，以该行为起点、下一个 `### Task` 行为终点（N 精确匹配，`^### Task 1:` 不会误匹配 `### Task 10:`）。计划含代码围栏时先确认命中行不在围栏内——任务正文出现 `### Task N:` 字样（示例代码、模板片段）时裸 grep 算出错误窗口，实现者照错窗口干活，**静默错任务**。
+**行号现场解析，不硬编码：** `grep -n "^### Task [0-9]" <计划文件>` 列出全部任务标题行，以本任务那一行为起点、下一个 `### Task` 行为终点（N 处填实际编号——`^### Task 1:` 不会误匹配 `### Task 10:`）。计划含代码围栏时先确认命中行不在围栏内——任务正文出现 `### Task N:` 字样（示例代码、模板片段）时裸 grep 算出错误窗口，实现者照错窗口干活，**静默错任务**。
 
 **进度只翻 checkbox（`- [ ]` → `- [x]`），不增删行**——任何增删都让后续任务的 offset 失效。由此，现场改计划触发「在飞保护」：同层还有任务没返回时推迟到层结束；等不及（阻塞的就是本层），改完立即按新行号重派受影响任务。
 
@@ -57,7 +57,7 @@ description: 派子代理逐任务执行实施计划（任务基本独立）时�
 
 **同形小任务合并派发**：同层多个同类小改（一行修改、常量替换、加字段）合成一份简报整批发给一个子代理、diff 当整体审——每次派发都重付数十 k 固定开销，同形小任务最付不起。
 
-**同层并行、跨层串行**：同层所有任务同时派发、互不等待；失败任务派新实现者修复，其余继续；当前层全部完成才进下一层。并行前提由分层表保证（修改不同文件 + Consumes 无相互引用 + 共享契约层类型）。**并行硬顶 20**：同层超过 20 个任务时分批派发，除非用户明确要求更多——Opus 5 比前代更爱派子代理，确定性上限比散文劝诫可靠。**git 暂存区是共享资源**——实现者只 add 本任务文件，commit 用路径限定（`git commit -m "<msg>" -- <本任务文件>`），撞 `index.lock` 等 2 秒重试：撞锁只是报错，并发暂存把别人 add 一半的文件裹进自己的 commit 才是静默灾难。
+**同层并行、跨层串行**：同层所有任务同时派发、互不等待；失败任务派新实现者修复，其余继续；当前层全部完成才进下一层。并行前提由分层表保证（修改不同文件 + Consumes 无相互引用 + 共享契约层类型）。**并行硬顶 20**：同层超过 20 个任务时分批派发，除非用户明确要求更多。**git 暂存区是共享资源**——实现者只 add 本任务文件，commit 用路径限定（`git commit -m "<msg>" -- <本任务文件>`），撞 `index.lock` 等 2 秒重试：撞锁只是报错，并发暂存把别人 add 一半的文件裹进自己的 commit 才是静默灾难。
 
 **禁止嵌套派发**：实现者与审查员均不得再派子代理——阻塞以 BLOCKED / NEEDS_CONTEXT 上报，控制器是所有派发的唯一入口。
 
@@ -78,18 +78,18 @@ description: 派子代理逐任务执行实施计划（任务基本独立）时�
 
 任务完成**立即**回写：先 Edit 计划文件 checkbox，**再** TaskUpdate——文件是唯一持久化真相源，TaskUpdate 只在当前会话有效。Edit 失败重试 3 次，仍失败按 BLOCKED 上报。
 
-**产出隔离**：产出固定在仓库根 `.superpowers/sdd/<plan-slug>/`（`plan-slug` = 计划文件名去扩展名）；`.superpowers/sdd/.gitignore`（一行 `*`）**只在不存在时创建**——仓库可能已提交了自己的版本（例如要跟踪某些产出），每次覆盖会毁掉它。有它则产出不进 `git status`、不被 `git add` 带走。**禁止** ledger / `progress.md` / 逐任务历史——checkbox 已是唯一真相源，再造一份只会制造第二个会不同步的真相源。`git clean -fdx` 会连报告一起删，但审查不依赖报告（审查员自跑 diff），缺失时照常派发。
+**产出隔离**：产出固定在仓库根 `.superpowers/sdd/<plan-slug>/`（`plan-slug` = 计划文件名去扩展名）；`.superpowers/sdd/.gitignore`（一行 `*`）**只在不存在时创建**——仓库可能已提交了自己的版本（例如要跟踪某些产出），每次覆盖会毁掉它。有它则产出不进 `git status`、不被 `git add` 带走。`git clean -fdx` 会连报告一起删，但审查不依赖报告（审查员自跑 diff），缺失时照常派发。
 
 **中断恢复**（上下文压缩 / 会话重开后）：已 `[x]` 的任务不重派，从首个未勾任务续跑；续跑前 `git status` + `git log --oneline -5` 查半成品（未提交改动或半截 commit），续用或回滚，记一条 Ruling 再派发。**信计划文件与 git log，不信会话记忆。**
 
 ## 审查门控（所有任务完成后）
 
-**分流**：`spec-review`（需求覆盖度 / 任务间一致性 / 范围蔓延 / 需求曲解）**永远跑**；`code-review`（架构 / 文件职责 / 可测试性 / 结构合规 / 测试质量 / 安全 / 性能）**仅当交付物含可执行代码时跑、只审代码部分**。判据是交付物内容，不是任务标签：纯文档 / 技能任务跳过 code-review（裁决理由见 UPSTREAM.md「Lite 独有」）；夹带内嵌 bash / node / python 片段的，只审那些片段（错误处理 / 类型安全 / 安全隐患），文档部分归 spec-review。**spec-review 看"做了什么"，code-review 看"做得怎样"。**
+**分流**：`spec-review`（需求覆盖度 / 任务间一致性 / 范围蔓延 / 需求曲解）**永远跑**；`code-review`（架构 / 文件职责 / 可测试性 / 结构合规 / 测试质量 / 安全 / 性能）**仅当交付物含可执行代码时跑、只审代码部分**。判据是交付物内容，不是任务标签：纯文档 / 技能任务跳过 code-review；夹带内嵌 bash / node / python 片段的，只审那些片段（错误处理 / 类型安全 / 安全隐患），文档部分归 spec-review。**spec-review 看"做了什么"，code-review 看"做得怎样"。**
 
 1. **完整审查只跑这一轮**：派 spec-reviewer 子代理（新子代理），模板 `./spec-reviewer-prompt.md`（SPEC 路径 + Plan 路径 + BASE SHA，自跑 git diff）；交付物含可执行代码时**同轮**调 `Skill("superpowers:requesting-code-review")` 派整体 code-reviewer，看全量 diff（BASE..HEAD）。**code-review 不以 spec-review 通过为前提。** 两份 finding 汇成一张清单。
-2. **ONE fix**：全部 finding 打包给**同一个**新实现者，一次派一个（N 个 finding 单独派 = N 倍启动成本 + N 份全量代码重复加载，同文件 finding 还互相覆盖），附整体审查报告 + 指派「修复 Task X 的 Y 问题」+ 原始任务描述。**派发前记 `FIX_BASE`**（修复前的 HEAD）——核对与第二轮都只看这个窗口。
+2. **ONE fix**：全部 finding 打包给**同一个**新实现者，一次派一个（N 个 finding 单独派 = N 倍启动成本 + N 份全量代码重复加载，同文件 finding 还互相覆盖），附整体审查报告 + 指派「修复 Task X 的 Y 问题」+ 原始任务描述。修复者按 `superpowers:receiving-code-review` 处理反馈——先验证再改，不盲从。**派发前记 `FIX_BASE`**（修复前的 HEAD）——核对与第二轮都只看这个窗口。
 3. **逐条核对，不重审**：自取 `FIX_BASE..HEAD` 的 **scoped diff**（不是全量 diff），对每条 finding 给出处置——**已修**（附 `file:line`）/ **判不成立**（记 Ruling）/ **延后**（进最终报告）。核对不产生新 finding。
-4. **核对通过 →** `finishing-a-development-branch`。门控通过后不追加任务。
+4. **核对通过 →** `superpowers:finishing-a-development-branch`。门控通过后不追加任务。
 
 **核对的输出形状是核对表，不是新报告：**
 
@@ -105,7 +105,7 @@ description: 派子代理逐任务执行实施计划（任务基本独立）时�
 
 **BASE 三禁令**（审查员与修复者自跑 diff，控制器不代取、不粘 diff 正文进任何 prompt；核对阶段自取 scoped diff 是唯一例外，见门控第 3 步）：
 
-- BASE 用派发前记录的 SHA；整体审查用 `git merge-base origin/main HEAD`。**禁用 `HEAD~1`**（多 commit 任务丢前序 commit，静默漏审）、**禁用裸 `origin/main`**（main 前进后新文件显示成幻影删除）
+- BASE 用派发前记录的 SHA（即 Setup 第 4 步的 `git merge-base origin/main HEAD`）。**禁用 `HEAD~1`**（多 commit 任务丢前序 commit，静默漏审）、**禁用裸 `origin/main`**（main 前进后新文件显示成幻影删除）
 - 审查前确认 BASE 是 HEAD 的**祖先**且 `BASE..HEAD` 非空——否则实现者可能提交到了别的分支，审查员对空 range 给出「干净」结论放行；不满足按 BLOCKED 上报
 - 先 `git diff --stat BASE..HEAD` 看全景，再按文件 `git diff -- <path>` 精读（改动超 5 个文件先看 stat 概览）
 

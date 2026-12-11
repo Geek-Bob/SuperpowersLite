@@ -42,8 +42,6 @@ description: 实现任何功能或修复任何 bug 前使用，在写实现代�
 - 不要看它
 - 删就是删
 
-从测试全新实现。没有商量余地。
-
 ## Red-Green-Refactor
 
 ```dot
@@ -178,8 +176,6 @@ grep -iE "FAIL|ERROR|failed|passed|✓|✗" .tmp-test.log
 
 **输出重定向——别把整个套件日志读进上下文。** 只把**失败名与汇总行**捞回上下文；需要细节时再 `Read` 日志的对应片段。
 
-> 这不是「少看一眼」——grep 模式必须能捞到**每一个失败的名字**。下面「任何失败都要按名报告」的要求不变，变的只是获取方式。
-
 确认：
 - 你写的测试通过
 - **整个项目套件通过**——单个文件绿了不等于套件绿了
@@ -232,58 +228,7 @@ grep -iE "FAIL|ERROR|failed|passed|✓|✗" .tmp-test.log
 
 ## 红旗 — 停止重来
 
-- 测试前写了代码
-- 实现之后加测试
-- 测试立刻通过
-- 解释不了测试为什么失败
-- 测试"回头再加"
-- 合理化"就这一次"
-- "我已经手动测过了"
-- "事后测试达到同样目的"
-- "这是精神不是仪式"
-- "留着参考"或"调整已有代码"
-- "已经花了 X 小时，删掉浪费"
-- "TDD 太教条，我很务实"
-- "这次不一样因为……"
-
-**所有这些意味着：删除代码。用 TDD 重来。**
-
-## 示例：Bug 修复
-
-**Bug：** 空邮箱被接受
-
-**RED**
-```typescript
-test('rejects empty email', async () => {
-  const result = await submitForm({ email: '' });
-  expect(result.error).toBe('Email required');
-});
-```
-
-**验证 RED**
-```bash
-$ npm test
-FAIL: expected 'Email required', got undefined
-```
-
-**GREEN**
-```typescript
-function submitForm(data: FormData) {
-  if (!data.email?.trim()) {
-    return { error: 'Email required' };
-  }
-  // ...
-}
-```
-
-**验证 GREEN**
-```bash
-$ npm test
-PASS
-```
-
-**REFACTOR**
-需要时提取验证逻辑处理多个字段。
+出现上表任一借口，或测试前写了代码 / 实现之后加测试 / 测试立刻通过 / 解释不了测试为什么失败 → **删除代码，用 TDD 重来。**
 
 ## 验证检查清单
 

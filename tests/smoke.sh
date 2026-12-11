@@ -74,6 +74,61 @@ grep -q '模块接口表' skills/brainstorming/diagram-driven-design.md && fail 
 #    设计文档内容判据（2026-12-10）：只写模型猜不到或猜错代价高的东西。
 #    模型变强后，文档冗余成了阅读成本的主要来源——这条是防回退锚点。
 grep -q '模型猜不到' skills/brainstorming/SKILL.md || fail "brainstorming: 设计文档内容判据缺失（只写模型猜不到或猜错代价高的东西）"
+#    计划内容判据（2026-12-10）：与设计文档同形，避免犯同样的错。
+#    第二条防瘦身误删分层机制——契约任务永远 Layer 0 是分层并行的前提。
+grep -q '模型猜不到' skills/writing-plans/SKILL.md || fail "writing-plans: 计划内容判据缺失（只写模型猜不到或猜错代价高的东西）"
+grep -q '契约任务（定义共享类型/接口）永远 Layer 0' skills/writing-plans/SKILL.md || fail "writing-plans: 分层不变量缺失（契约任务永远 Layer 0 是分层并行前提，勿在瘦身中删掉）"
+#    模板自示范重复（2026-12-10 第五调）：模板里的验收标准与步骤逐字重复、
+#    「目标」是「需求描述」的摘要副本、Review Focus 强制 5 条与自审允许空节矛盾。
+#    模型照抄模板比技能正文的重复更直接地导致计划写太细——这三条是防回退锚点。
+grep -q '一句话——此任务交付什么' skills/writing-plans/SKILL.md && fail "writing-plans: 任务结构仍有「目标」字段（它是「需求描述」的摘要副本，合格形态也不检查它）"
+grep -q '5 类' skills/writing-plans/SKILL.md && fail "writing-plans: Review Focus 仍有「5 类」数字规定（与自审「空节意味着检查过没找到」矛盾）"
+grep -q '\*\*不做：\*\*' skills/writing-plans/SKILL.md || fail "writing-plans: 任务结构缺「不做」字段（任务边界无字段承载，内容判据却要求写边界）"
+#    步骤字段（2026-12-10 第六调）：任务本身可交付可验收，步骤是任务内部实现路径，
+#    属实现者——测试步指向验收标准零信息、代码步签名归 Produces、验证步模型会做对。
+#    executing-plans 的执行模型同步改为按验收标准，放弃官方 Expected: 机制。
+grep -q '\*\*步骤：\*\*' skills/writing-plans/SKILL.md && fail "writing-plans: 任务结构复活「步骤」字段（契约归 Produces、验收归验收标准，步骤是实现者的路径）"
+grep -q 'Expected:' skills/executing-plans/SKILL.md && fail "executing-plans: 仍依赖计划的 Expected: 行（步骤字段已删，执行模型应按验收标准）"
+#    逐级职责（2026-12-10 第七调）：蓝图 → 设计文档 → 计划，计划只读设计文档。
+#    计划层出现「蓝图」即职责越级——机械可验的边界不该靠人读。
+grep -q '蓝图' skills/writing-plans/SKILL.md && fail "writing-plans: 计划层出现蓝图引用（计划只对设计文档负责，蓝图是设计层的上游）"
+#    技能审查（2026-12-11 全量 review）：P0 真实矛盾与 P1 断链的机械守护。
+#    取任务命令写成字面量占位符 N——计划里是 Task 0/1/2，按字面 grep 匹配不到任何行，
+#    EP 取任务与 SDD 行号解析都靠它，照抄即失效。
+for f in skills/subagent-driven-development/SKILL.md skills/subagent-driven-development/implementer-prompt.md skills/executing-plans/SKILL.md; do
+  grep -qF 'grep -n "^### Task N:"' "$f" && fail "$f: 取任务命令写成字面量占位符 N（计划里是 Task 0/1/2，按字面 grep 匹配不到任何行）"
+done
+#    BASE 两套定义并存：记录侧 git rev-parse HEAD vs 审查侧 git merge-base origin/main HEAD，
+#    续跑场景（分支已有前序 commit）两者不等。
+for f in skills/subagent-driven-development/SKILL.md skills/executing-plans/SKILL.md; do
+  grep -q 'rev-parse HEAD' "$f" && fail "$f: Base SHA 记录用 git rev-parse HEAD（与审查侧 git merge-base origin/main HEAD 不一致，续跑时两者不等）"
+done
+grep -q '审查员返回：.*搁置判定' skills/requesting-code-review/code-reviewer.md || fail "code-reviewer: 「审查员返回」漏了搁置判定（模板要求输出，EP/SDD 都承诺逐条裁决）"
+grep -q '\*\*优点' skills/subagent-driven-development/spec-reviewer-prompt.md || fail "spec-reviewer-prompt: 输出格式缺「优点」节（模板却要求认可优点）"
+grep -q '每一项创建任务' skills/brainstorming/SKILL.md && fail "brainstorming: 「为每一项创建任务」与 using-superpowers「不为每个 checkbox 建任务」矛盾"
+grep -q '证明每一步' skills/executing-plans/SKILL.md && fail "executing-plans: 残留「证明每一步」（步骤字段已删）"
+grep -q 'classDiagram' skills/writing-plans/SKILL.md || fail "writing-plans: 未引用 classDiagram 规范（设计层声明它归计划层 Layer 0，计划层却拿不到规范）"
+#    流程断链（2026-12-11 断链普查）：① 技能名裸用——Skill 工具调用要完整名
+#    ② Bounded 路径不加载 brainstorming，它独有的「纯文档交付跳过 code-review」规则就没人说了
+#    ③ ONE fix / 自己修正是 receiving-code-review 的精确触发点，不指向它等于靠运气
+#    ④ brainstorming 的 Spike/Bounded 步骤清单是死内容（Bounded 不加载它，Architectural 只升不降）
+for f in skills/subagent-driven-development/SKILL.md skills/subagent-driven-development/spec-reviewer-prompt.md skills/requesting-code-review/SKILL.md; do
+  grep -q 'finishing-a-development-branch' "$f" && ! grep -q 'superpowers:finishing-a-development-branch' "$f" \
+    && fail "$f: 引用 finishing-a-development-branch 未带 superpowers: 前缀（Skill 工具调用要完整名）"
+done
+grep -q '跳过 code-review' skills/using-superpowers/SKILL.md || fail "using-superpowers: Bounded 行缺 code-review 分流（纯文档交付跳过 code-review 的规则只存在于 brainstorming，而 Bounded 不加载它）"
+for f in skills/subagent-driven-development/SKILL.md skills/executing-plans/SKILL.md; do
+  grep -q 'superpowers:receiving-code-review' "$f" || fail "$f: 处理审查 finding 时未指向 superpowers:receiving-code-review（ONE fix / 自己修正是它的精确触发点）"
+done
+grep -q 'Spike（5 步）\|Bounded（5 步）' skills/brainstorming/SKILL.md && fail "brainstorming: Spike/Bounded 步骤清单是死内容（Bounded 不加载本技能，Architectural 只升不降）"
+#    污染清理（2026-12-11）：禁令把模型原本不知道的概念引进上下文（ledger / progress.md），
+#    元信息与跨技能对照说明是给人类维护者看的，模型用不上——这三类都要挡在技能文件外。
+POLLUTE=$(grep -ril 'ledger\|progress\.md' skills --include='*.md' | tr '\n' ' ')
+[ -n "$POLLUTE" ] && fail "skills 出现 ledger / progress.md（禁令把模型原本不知道的概念引进上下文）：$POLLUTE"
+LEDGER_REF=$(grep -rl 'UPSTREAM\.md' skills --include='*.md' | tr '\n' ' ')
+[ -n "$LEDGER_REF" ] && fail "skills 出现 UPSTREAM.md 引用（模型读不到台账，元信息是污染）：$LEDGER_REF"
+XREF=$(grep -rl '与官方.*一致\|与 SDD.*一致\|与 Native.*一致\|与上游.*一致' skills --include='*.md' | tr '\n' ' ')
+[ -n "$XREF" ] && fail "skills 出现跨技能对照说明（给人类维护者看的，模型用不上）：$XREF"
 
 # 7. 版本号七处一致：plugin.json 是权威源，其余六处必须跟上。
 #    v6.4.1-l2 发版曾漏同步 CLAUDE.md——漏改机械可验，不该留给人读。

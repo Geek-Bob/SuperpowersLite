@@ -139,7 +139,7 @@ Every deletion traces back to a criterion and is recorded in the ledger. Every a
 | Item | Number |
 |------|--------|
 | Skills | **13** (upstream 15) |
-| Largest skill file | **14,953 bytes** — Claude Code truncates re-attached skills at 20,000 after compaction; anything past that is lost for the whole session |
+| Largest skill file | **14,744 bytes** — Claude Code truncates re-attached skills at 20,000 after compaction; anything past that is lost for the whole session |
 | Replies you send, full Architectural run | **4** (measured; Lite's own older section-by-section approval took 8–10. **This is Lite before vs after** — upstream v7.0.2 also approves the design in one go, so it is not a difference vs upstream) |
 | Helper scripts | **0** — context blocking by rules (pointer dispatch + subagents run git diff themselves) |
 | Mechanical assertions | `bash tests/smoke.sh`, **7 categories** |
@@ -231,11 +231,11 @@ grep -q "Spike" "$SP/$VER/skills/using-superpowers/SKILL.md" \
 
 | Mechanism | Upstream since | Note |
 |-----------|---------------|------|
-| Plans record decisions, not code transcripts | v6.4.2 | Lite built this at fork time. **Lite is stricter** — upstream still permits signatures + algorithm bodies; a Lite step carries only test descriptions and acceptance criteria |
+| Plans record decisions, not code transcripts | v6.4.2 | Lite built this at fork time. **Lite is stricter** — upstream steps still permit signatures + algorithm bodies; a Lite task has no steps: contract signatures live in Produces, acceptance criteria carry the deliverable state |
 | Interfaces / Produces / Consumes blocks | already in v7.0.2 | Both have them. Lite uses them to layer automatically; upstream has the blocks but forbids parallelism |
 | Three-tier effort triage | v7.0.0 | Lite built it before the fork; upstream reached the same place six months later |
 | One self-review round + both orphan reviewer templates deleted | v6.4.2 / v7.0.0 | Same direction. Lite arrived independently on 2026-09-30; both templates deleted |
-| Proportion self-review · "exactly one reasonable implementation" step criterion | v7.0.2 | **Lite adopted these from upstream** (2026-12-07) — tracking runs both ways |
+| Proportion self-review · "exactly one reasonable implementation" task criterion | v7.0.2 | **Lite adopted these from upstream** (2026-12-07) — tracking runs both ways |
 
 </details>
 

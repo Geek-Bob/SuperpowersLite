@@ -3,26 +3,24 @@ name: using-superpowers
 description: 在开始任何会话时使用 - 建立如何查找和使用技能，要求在生成任何响应（包括澄清问题）之前调用 Skill 工具
 ---
 
-> **Lite 版本：`7.0.2-l5`**（基于上游 superpowers v7.0.2 · 完整裁决台账见仓库 `UPSTREAM.md`）
+> **Lite 版本：`7.0.2-l5`**
 
 <SUBAGENT-STOP>
 如果你是作为子代理被派发来执行特定任务，请跳过本技能。
 </SUBAGENT-STOP>
 
 <EXTREMELY-IMPORTANT>
-任务命中某技能的触发条件，就调用它——先调用，再决定用不用。
-
-判断不了是否命中时，默认调用：读一遍的成本远低于走错流程返工。
+任务命中某技能的触发条件，就调用它——先调用，再决定用不用；判断不了时默认调用。
 </EXTREMELY-IMPORTANT>
 
 ## 规则
 
-**在任何响应或操作之前，调用相关或被请求的技能**——包括澄清问题、探索代码库、查看文件之前。调用后发现不适合当前情况，可以不用。
+**在任何响应或操作之前**——包括澄清问题、探索代码库、查看文件——先调用相关或被请求的技能。
 
 **动手前先分类**——分类所需信息就在下面三行，不必为此加载 brainstorming 正文：
 
 - **Spike** —— 可行性问题、产出是答案 → 汇报结论（不写文档、不留要保留的代码）
-- **Bounded** —— 本仓库已有流程的小改动 → 聊天内短设计 → TDD 直接实现 + requesting-code-review
+- **Bounded** —— 本仓库已有流程的小改动 → 聊天内短设计 → TDD 直接实现 + requesting-code-review（**不写计划文档**；交付物纯文档 / 技能、无可执行代码时跳过 code-review）
 - **Architectural** —— 新子系统、改动他人依赖的接口 → **加载 `superpowers:brainstorming`** 走完整流程 → writing-plans，再在执行交接时二选一：**subagent-driven-development**（每任务派子代理）或 **executing-plans**（内联，最省）
 
 **分类说出口**；三条路径都要**先呈现、停下等用户批准再动手**——呈现设计与随即开工是同一个动作，等于跳过门控。怀疑时走重的那条；中途发现复杂度只升不降。
@@ -36,7 +34,6 @@ description: 在开始任何会话时使用 - 建立如何查找和使用技能�
 1. **流程类**（brainstorming、writing-plans、systematic-debugging）
 2. **实现类**（subagent-driven-development、executing-plans、test-driven-development、dispatching-parallel-agents）
 
-「让我们构建 X」→ 先按上面三行分类；Architectural 加载 brainstorming → writing-plans → 执行交接二选一。
 「修复这个 bug」→ 先 systematic-debugging，再按需其他。
 
 ## 危险信号
