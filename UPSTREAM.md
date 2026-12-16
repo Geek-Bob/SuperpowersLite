@@ -94,7 +94,7 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | **Kimi/Pi/Antigravity/Devin/Hermes/Grok/OpenCode/Muse/Qwen 平台** | 6.0.0–6.4.1 | Lite 只支持 Codex/Copilot/Gemini 三平台 | 少数平台用户不可用 |
 | **`spec-document-reviewer-prompt.md`**（设计文档审查员模板） | — | **用户裁决删除**（2026-09-30）。设计文档审计改为作者一次自审；该模板在 `skills/` 内本就零引用（官方与 Lite 两边都是孤儿） | 无——自审清单已覆盖其全部检查项 |
 | **pre-flight 预检** | 6.0.0 | 上移至 writing-plans DAG——依赖在分层时已解析 | 无 |
-| **SDD 拆 7 个 `references/`**（抗压缩） | 7.0.1 | 官方为防 Claude Code 压缩后重附技能截断在 20,000 字符而拆。**Lite 瘦身已达标**：2026-12-11 实测最大 SDD 14,744 / writing-plans 12,329 / brainstorming 14,322 bytes，全 <16 KB 红线，且少 7 个维护面 | 无 |
+| **SDD 拆 7 个 `references/`**（抗压缩） | 7.0.1 | 官方为防 Claude Code 压缩后重附技能截断在 20,000 字符而拆。**Lite 瘦身已达标**：2026-12-16 实测最大 brainstorming 14,947 / SDD 14,744 / writing-plans 12,329 bytes，全 <16 KB 红线，且少 7 个维护面 | 无 |
 | **每任务五轮 fix loop** | 7.0.1–7.0.2 | Lite 早已拒绝任务级审查；整体审查已改「一轮 + 逐条核对 + 冲突上呈（上限 2）」。官方 v7.0.1 报告的「压缩丢了五轮上限、一个任务跑 18 轮修复」正是每任务循环失控——Lite 结构上没有这个循环 | 无 |
 | **删 `CLAUDE.md`（改读 AGENTS.md）** | 6.4.2 | 官方理由是「Claude Code 只在没有 CLAUDE.md 时读 AGENTS.md，留着会遮住真指南」。**Lite 没有 AGENTS.md**（不接管），该理由不适用；Lite 的 CLAUDE.md 是 28 行项目指引，删了会丢硬约束 | 无 |
 | **`plan-document-reviewer-prompt.md`** | 6.4.2 | 官方删除（"Nothing referenced it"）。Lite 2026-09-30 曾接回并派子代理，2026-12-07 撤回并删除——见「已采纳」末行 | 无 |
@@ -114,7 +114,7 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | **计划记录决策而非代码转录** | 官方 v6.4.2 的核心改动 = Lite 的核心差异。官方实测计划耗时降至 1/4、token 降至 1/3、9/9 通过缺陷探针；**Lite 更严**——官方步骤仍允许签名 + 算法 body，Lite 任务不写步骤（签名在 Produces、验收标准写交付物状态） |
 | **审计一轮、修完继续** | 官方 v6.4.2 writing-plans「fix them inline. No need to re-review」+ v7.0.0 builder check「That's the only round of questions」= Lite 2026-09-30 的收敛哲学 |
 | **未闭合代码围栏防护** | 官方 v7.0.2 修 task-brief 把 177 行任务读成 1,159 行；Lite 零脚本，用规则覆盖（「计划含代码围栏时先确认命中行不在围栏内」） |
-| **技能抗压缩** | 官方 v7.0.1 拆 references/ + 加 20,000 bytes 测试；Lite 用瘦身达标（2026-12-11 全库最大 SDD 14,744 bytes，红线 16 KB），两条路同一目标 |
+| **技能抗压缩** | 官方 v7.0.1 拆 references/ + 加 20,000 bytes 测试；Lite 用瘦身达标（2026-12-16 全库最大 brainstorming 14,947 bytes，红线 16 KB），两条路同一目标 |
 
 ## 同步方法（历轮沉淀）
 
@@ -188,7 +188,7 @@ skills/：官方 80 文件 → Lite 25（**删 57 / 共有 23 / 新增 2**）；
 | brainstorming | 452 | 远 | 翻译交织 | 中 | 重译落位 |
 | subagent-driven-development | 465 | 远 | 设计级重写 | 中 | 设计级移植 |
 
-**字节数红线：** Claude Code 压缩后重附技能时截断在 20,000 字符，超出部分整会话丢失；Lite 自定红线 16 KB（16,000 bytes，留 20% 余量），由 `tests/smoke.sh` 第 8 类机械守住。2026-12-11 实测 Lite 全库最大 SDD 14,744 / writing-plans 12,329 / brainstorming 14,322 bytes，**全部低于红线**——这是拒绝官方「拆 references/」方案的依据。
+**字节数红线：** Claude Code 压缩后重附技能时截断在 20,000 字符，超出部分整会话丢失；Lite 自定红线 16 KB（16,000 bytes，留 20% 余量），由 `tests/smoke.sh` 第 8 类机械守住。2026-12-16 实测 Lite 全库最大 brainstorming 14,947 / SDD 14,744 / writing-plans 12,329 bytes，**全部低于红线**——这是拒绝官方「拆 references/」方案的依据。
 
 **2026-09-28 语言分层裁决（收回当日上午的「全文中文化」决策）：** 测试夹具与 diff≤60 的对照层一律英文——保住「直接套 / 小改」的同步能力；diff≥84 的改造层用简体中文——对照性本就靠人读两份文档，翻译不额外损失。清单与检测是 `tests/smoke.sh` 第 4 类断言（权威源）。5 文件（verification / systematic / dispatching / receiving / worktrees）回退英文，「贴近」档从 0 恢复到 5 个；回退时以英文形态保留了两处 Match the Form 实质改造（receiving 的正向配方、worktrees 的 house form 表），未走 `git checkout` 整文件回滚。
 

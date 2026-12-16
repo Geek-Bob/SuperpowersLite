@@ -79,6 +79,12 @@ grep -q '模型猜不到' skills/brainstorming/SKILL.md || fail "brainstorming: 
 #    断言串只存在于骨架节内——第 5 步与「展示设计」也提到骨架名，用它们当锚点会漏掉整节被删的情况。
 grep -q '设计文档骨架（默认形状）' skills/brainstorming/SKILL.md || fail "brainstorming: 设计文档骨架缺失（阅读契约与六类角色是「每份文档同一形状」的保证）"
 grep -q '参考区（查表用，不要求通读）' skills/brainstorming/SKILL.md || fail "brainstorming: 骨架缺「参考区」（主线与查表分层的锚点）"
+#    重复与图表分工（2026-12-16）：实测样本里幂等机制被完整叙述 6 次、失败分支 3 次——
+#    根因是图表规范曾要求 flowchart / sequenceDiagram / stateDiagram 各自「覆盖失败分支」。
+#    前两条守新规则，第三条挡旧措辞回灌。
+grep -q '一处定义' skills/brainstorming/SKILL.md || fail "brainstorming: 「一处定义」规则缺失（同一规则只完整叙述一次，是防重复的锚点）"
+grep -q '图与文字的分工' skills/brainstorming/diagram-driven-design.md || fail "diagram-driven-design: 图与文字的分工表缺失（每张图的唯一职责是防三图重复的锚点）"
+grep -q '覆盖正常路径 + 异常分支' skills/brainstorming/diagram-driven-design.md && fail "diagram-driven-design: flowchart 仍要求覆盖异常分支（失败分支归失败矩阵，三张图各画一遍即重复）"
 #    计划内容判据（2026-12-10）：与设计文档同形，避免犯同样的错。
 #    第二条防瘦身误删分层机制——契约任务永远 Layer 0 是分层并行的前提。
 grep -q '模型猜不到' skills/writing-plans/SKILL.md || fail "writing-plans: 计划内容判据缺失（只写模型猜不到或猜错代价高的东西）"
