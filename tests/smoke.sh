@@ -85,6 +85,11 @@ grep -q '参考区（查表用，不要求通读）' skills/brainstorming/SKILL.
 grep -q '一处定义' skills/brainstorming/SKILL.md || fail "brainstorming: 「一处定义」规则缺失（同一规则只完整叙述一次，是防重复的锚点）"
 grep -q '图与文字的分工' skills/brainstorming/diagram-driven-design.md || fail "diagram-driven-design: 图与文字的分工表缺失（每张图的唯一职责是防三图重复的锚点）"
 grep -q '覆盖正常路径 + 异常分支' skills/brainstorming/diagram-driven-design.md && fail "diagram-driven-design: flowchart 仍要求覆盖异常分支（失败分支归失败矩阵，三张图各画一遍即重复）"
+#    稳定编号与待澄清（2026-12-16，对照 spec-kit / Kiro / OpenSpec）：需求没有可枚举单位时，
+#    计划自审的「spec 覆盖」无法逐条执行；章节锚点随改名失效，编号才是稳定引用面。
+grep -q '稳定编号' skills/brainstorming/SKILL.md || fail "brainstorming: 稳定编号规则缺失（R/D/G 编号是设计与计划之间的引用面）"
+grep -q '待澄清' skills/brainstorming/SKILL.md || fail "brainstorming: 待澄清标记缺失（自审「修掉占位符」与「把问题带给用户」会互相矛盾）"
+grep -q '编号是引用面' skills/writing-plans/SKILL.md || fail "writing-plans: 设计文档索引未以编号为引用面（章节名可改，锚点会失效）"
 #    计划内容判据（2026-12-10）：与设计文档同形，避免犯同样的错。
 #    第二条防瘦身误删分层机制——契约任务永远 Layer 0 是分层并行的前提。
 grep -q '模型猜不到' skills/writing-plans/SKILL.md || fail "writing-plans: 计划内容判据缺失（只写模型猜不到或猜错代价高的东西）"
