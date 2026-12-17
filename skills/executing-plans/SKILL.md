@@ -19,7 +19,7 @@ description: 用户选择内联执行、或无子代理工具可用时使用—�
 
 **隔离工作区：** 用 `superpowers:using-git-worktrees` 创建或校验工作区。**未经用户明确同意，绝不在 main/master 分支上开始实现。**
 
-**读计划与 Spec：** 通读一遍计划建立索引，之后每任务只读自己那一段（不重读整份）。计划点名了 Spec 就也读它，它是计划据以论证的权威。
+**读计划与 Spec：** 通读一遍计划建立索引，之后每任务只读自己那一段（不重读整份）。计划点名了 Spec / Design 就也读它，spec 与 design 是计划据以论证的权威。
 
 **强制加载 TDD：** 第 1 个任务之前加载 `superpowers:test-driven-development`。
 

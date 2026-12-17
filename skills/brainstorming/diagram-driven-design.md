@@ -1,6 +1,6 @@
 # 图表规范与示例
 
-ASCII 框图（布局原型、架构图、组件树）与 Mermaid 图表（流程、时序、状态、实体关系、跨端 DTO）的语法和示例。设计文档里布局原型保留 ASCII，其余转 Mermaid（架构图、组件树用 flowchart）；什么时候用图、每张图承担什么，见 [doc-guide.md](doc-guide.md)。
+ASCII 框图（布局原型、架构图、组件树）与 Mermaid 图表（流程、时序、状态、实体关系、跨端 DTO）的语法和示例。分工：**spec** 用布局原型（ASCII）+ 流程 / 状态（Mermaid）；**design** 用架构图 / 组件树（flowchart）、时序、实体关系（erDiagram）、跨端 DTO（classDiagram）。什么时候用图、每张图承担什么，见 [spec-guide.md](spec-guide.md) 与 [design-guide.md](design-guide.md)。
 
 ## ASCII 框图
 
@@ -122,7 +122,7 @@ stateDiagram-v2
 
 ### erDiagram
 
-实体关系（数据设计用）：实体框里写字段名与键约束（PK / FK / UK），关系线标基数；写不下的语义约束与索引意图写表。列类型与迁移写法不写（归实现），图中的类型只表语义。
+实体关系（design §5 数据设计用）：实体框里写字段名与键约束（PK / FK / UK），关系线标基数；写不下的语义约束与索引意图写表。列类型与迁移写法不写（归实现），图中的类型只表语义。
 
 ```mermaid
 erDiagram
@@ -151,7 +151,7 @@ erDiagram
 
 ### classDiagram
 
-**设计文档 §7 的跨端 Request/Response DTO 与计划层 Layer 0 的模块契约都用它**——完整契约一次表达：类型、字段、方法签名与依赖关系。设计文档只画 §7 的 Request/Response DTO，不画内部模块接口签名。
+**design §4 的跨端 Request/Response DTO 与计划层 Layer 0 的模块契约都用它**——完整契约一次表达：类型、字段、方法签名与依赖关系。design 只画 §4 的 Request/Response DTO，不画内部模块接口签名。
 
 ```mermaid
 classDiagram

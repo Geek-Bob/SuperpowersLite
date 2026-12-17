@@ -55,7 +55,7 @@ Works out of the box: 13 skills plus a Chinese bootstrap injected into every ses
 **A different request takes a different path:**
 
 - "Can we…", "rough is fine" → **Spike**: an answer only, no doc, no code kept
-- A new subsystem, or changing an interface others depend on → **Architectural**: design doc → you approve → implementation plan → you approve → only then work starts
+- A new subsystem, or changing an interface others depend on → **Architectural**: requirements brainstorm → blueprint (complex new products only) → spec → design → implementation plan; **each document is approved before the next**
 
 All three paths **present first and stop for your approval** before acting. It says the classification out loud, so you can overrule it on the spot.
 
@@ -64,7 +64,7 @@ flowchart TD
     R["Request"] --> B{"Triage first<br/>(say it out loud)"}
     B -->|"Feasibility question"| SP["Spike<br/>🛑 approve probe → report a conclusion"]
     B -->|"Change an existing workflow"| BD["Bounded<br/>🛑 approve short design → TDD"]
-    B -->|"New project / new subsystem"| AR["Architectural<br/>🛑 approve design → write spec"]
+    B -->|"New project / new subsystem"| AR["Architectural<br/>brainstorm → blueprint (complex products) → spec → design<br/>🛑 approve each doc before the next"]
     AR --> WP["Write the implementation plan<br/>acceptance contract only, no code"]
     WP --> G1["🛑 approve plan + pick execution"]
     G1 -->|"Needs context isolation / long plan"| SDD["Subagent per task<br/>same-layer parallel"]
@@ -139,10 +139,10 @@ Every adoption and rejection of an upstream difference records its reason — ot
 | Item | Number |
 |------|--------|
 | Skills | **13** (upstream 15) |
-| Largest skill file | **14,744 bytes** — Lite's own red line is 16 KB (16,000 bytes); Claude Code truncates re-attached skills at 20,000 after compaction, so the red line keeps a 20% margin |
-| Replies you send, full Architectural run | **4** (measured; Lite's own older section-by-section approval took 8–10. **This is Lite before vs after** — upstream v7.0.2 also approves the design in one go, so it is not a difference vs upstream) |
+| Largest skill file | **14,764 bytes** — Lite's own red line is 16 KB (16,000 bytes); Claude Code truncates re-attached skills at 20,000 after compaction, so the red line keeps a 20% margin |
+| Replies you send, full Architectural run | **4–5** (one approval each for spec / design / plan; a complex new product adds the blueprint approval and method choice. Lite's own older section-by-section approval took 8–10. **This is Lite before vs after** — upstream v7.0.2 also approves the design in one go, so it is not a difference vs upstream) |
 | Helper scripts | **0** — context blocking by rules (pointer dispatch + subagents run git diff themselves) |
-| Mechanical assertions | `bash tests/smoke.sh`, **8 categories, 61 assertions** |
+| Mechanical assertions | `bash tests/smoke.sh`, **8 categories, 81 assertions** |
 
 **Changing this repo?** The only verification command is `bash tests/smoke.sh` (pure file assertions, zero dependencies, exit 1 on failure). There is no `npm test` here — this is a skills repository: no build, no runtime code.
 

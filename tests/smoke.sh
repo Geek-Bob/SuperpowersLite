@@ -59,51 +59,71 @@ grep -q '先 brainstorming 分类' skills/using-superpowers/SKILL.md && fail "us
 #    执行二选一的判据：SDD 任务级只有任务自审（SKILL.md「任务级只有任务自审」），
 #    没有每任务审查门。拿它当选择判据 = 承诺一个不存在的机制。
 grep -q '每任务审查门' skills/writing-plans/SKILL.md && fail "writing-plans: 执行交接判据提到「每任务审查门」——SDD 无此机制，真实判据是上下文隔离"
-#    三层结构（2026-12-10）：蓝图由用户定、AI 只推荐；设计层契约落在 §4 架构 / §5 模块 / §7 接口契约，
-#    模块接口签名与内部共享类型字段级定义归计划层 Layer 0 契约任务；跨端 Request/Response DTO
-#    由设计文档 §7 用 classDiagram 定义（2026-12-17 裁决）。官方无蓝图概念，
-#    下游同步时容易被官方措辞盖回去——这四条是防回退的锚点。
-grep -q '蓝图只定产品战略需求' skills/brainstorming/doc-guide.md || fail "brainstorming: 蓝图编写指导缺失（三层结构被同步覆盖）"
-grep -q '模块拆分与职责' skills/brainstorming/doc-guide.md || fail "brainstorming: 骨架缺「模块拆分与职责」（职责边界是并行开发的前提）"
-grep -q '暴露的接口签名' skills/brainstorming/doc-guide.md && fail "brainstorming: 仍要求设计文档写模块接口签名（应归计划层 Layer 0 契约任务）"
-grep -q '公共类型（Domain Types、DTO、Props）' skills/brainstorming/doc-guide.md && fail "brainstorming: 仍要求设计文档写共享类型字段级定义（内部共享类型应归计划层）"
-grep -q 'Request/Response DTO（classDiagram' skills/brainstorming/doc-guide.md || fail "brainstorming: 跨端 Request/Response DTO 未用 classDiagram 定义（跨端契约归设计文档 §7）"
-#    classDiagram 两用（2026-12-17）：设计文档 §7 画跨端 Request/Response DTO；
+#    流程三拆（2026-12-17 裁决）：brainstorming 产出按需蓝图 + spec（做什么）+ design（怎么做），
+#    writing-plans 只写 tasks 计划。蓝图按复杂度推荐、用户选定（不是每次必写）；模型接口签名与
+#    内部共享类型字段级定义仍归计划层 Layer 0；跨端 Request/Response DTO 在 design §4 用 classDiagram 定义。
+#    官方没有蓝图/spec/design 四段概念，下游同步时容易被官方措辞盖回去——这些是防回退锚点。
+[ -e skills/brainstorming/spec-guide.md ] || fail "brainstorming: 缺 spec-guide.md（spec 编写指导）"
+[ -e skills/brainstorming/design-guide.md ] || fail "brainstorming: 缺 design-guide.md（design 编写指导）"
+[ -e skills/brainstorming/blueprint-guide.md ] || fail "brainstorming: 缺 blueprint-guide.md（蓝图编写指导）"
+[ -e skills/brainstorming/doc-guide.md ] && fail "brainstorming: doc-guide.md 应已拆为 blueprint-guide / spec-guide / design-guide"
+grep -q '蓝图只定产品战略需求' skills/brainstorming/blueprint-guide.md || fail "brainstorming: 蓝图编写指导缺失（蓝图只定产品战略需求）"
+grep -q '推荐写蓝图' skills/brainstorming/blueprint-guide.md && grep -q '推荐不写蓝图' skills/brainstorming/blueprint-guide.md || fail "brainstorming: 蓝图按需（须同时写明何时推荐写、何时推荐不写）"
+grep -q '需要蓝图' skills/brainstorming/SKILL.md && grep -q '不需要蓝图' skills/brainstorming/SKILL.md || fail "brainstorming: 流程缺蓝图按需分支（复杂新产品才写蓝图）"
+grep -q '模块拆分与职责' skills/brainstorming/design-guide.md || fail "brainstorming: design 骨架缺「模块拆分与职责」（职责边界是并行开发的前提）"
+grep -q '暴露的接口签名' skills/brainstorming/spec-guide.md skills/brainstorming/design-guide.md && fail "brainstorming: 仍要求文档写模块接口签名（应归计划层 Layer 0 契约任务）"
+grep -q '公共类型（Domain Types、DTO、Props）' skills/brainstorming/spec-guide.md skills/brainstorming/design-guide.md && fail "brainstorming: 仍要求文档写共享类型字段级定义（内部共享类型应归计划层）"
+grep -q 'Request/Response DTO（classDiagram' skills/brainstorming/design-guide.md || fail "brainstorming: 跨端 Request/Response DTO 未用 classDiagram 定义（跨端契约归 design §4）"
+#    classDiagram 两用（2026-12-17）：design §4 画跨端 Request/Response DTO；
 #    计划层 Layer 0 画内部模块契约。endpoint / HTTP method / 状态码 / 鉴权 classDiagram 画不出，
 #    仍留在跨端契约表。模块接口表与 classDiagram 重合（同为签名），已删。
-grep -q '每个项目的设计文档必须包含此图' skills/brainstorming/diagram-driven-design.md && fail "diagram-driven-design: classDiagram 被挂回设计文档必含（只有前后端分离项目的 §7 DTO 画）"
+grep -q '每个项目的设计文档必须包含此图' skills/brainstorming/diagram-driven-design.md && fail "diagram-driven-design: classDiagram 被挂回设计文档必含（只有前后端分离项目的 design §4 DTO 画）"
 grep -q '模块接口表' skills/brainstorming/diagram-driven-design.md && fail "diagram-driven-design: 模块接口表与 classDiagram 重合（同为签名），应只留 classDiagram"
-#    设计文档内容判据（2026-12-10）：只写模型猜不到或猜错代价高的东西。
+#    内容判据（2026-12-10）：只写模型猜不到或猜错代价高的东西。
 #    模型变强后，文档冗余成了阅读成本的主要来源——这条是防回退锚点。
-grep -q '模型猜不到' skills/brainstorming/doc-guide.md || fail "brainstorming: 设计文档内容判据缺失（只写模型猜不到或猜错代价高的东西）"
-#    设计文档骨架（2026-12-11）：通读区六类角色 + 查表区 + 五条写作规则；槽位名可调。
-#    骨架保证每份设计文档同一阅读契约；下次同步重译 brainstorming 时容易被当排版细节清掉。
-#    断言串只存在于骨架节内——第 5 步与「展示设计」也提到骨架名，用它们当锚点会漏掉整节被删的情况。
-grep -q '骨架（十节固定）' skills/brainstorming/doc-guide.md || fail "brainstorming: 设计文档骨架缺失（十节固定是「每份文档同一形状、读者靠章节名导航」的保证）"
-grep -q '怎么读：拍板读' skills/brainstorming/doc-guide.md || fail "brainstorming: 骨架缺「怎么读」必读节标注（章节固定后，阅读路径靠它给出）"
+grep -q '模型猜不到' skills/brainstorming/spec-guide.md || fail "brainstorming: spec 内容判据缺失（只写模型猜不到或猜错代价高的东西）"
+grep -q '模型猜不到' skills/brainstorming/design-guide.md || fail "brainstorming: design 内容判据缺失（只写模型猜不到或猜错代价高的东西）"
+#    spec 骨架（2026-12-17）：五节固定（概述/目标/功能规格/非功能/验收）；design 五节（架构/模块/选型/契约/数据）。
+#    骨架保证每份文档同一阅读契约；下次同步重译 brainstorming 时容易被当排版细节清掉。
+grep -q '骨架（五节固定）' skills/brainstorming/spec-guide.md || fail "brainstorming: spec 骨架缺失（五节固定是「每份文档同一形状、读者靠章节名导航」的保证）"
+grep -q '骨架（五节固定）' skills/brainstorming/design-guide.md || fail "brainstorming: design 骨架缺失（五节固定是「每份文档同一形状、读者靠章节名导航」的保证）"
+grep -q '## 4. 整体架构设计' skills/brainstorming/spec-guide.md && fail "brainstorming: spec 骨架仍含架构/模块/选型/契约/数据（应迁到 design）"
+grep -q '架构模式与分层' skills/brainstorming/design-guide.md || fail "brainstorming: design 骨架缺架构节（架构模式与分层）"
+grep -q '怎么读：拍板读' skills/brainstorming/spec-guide.md || fail "brainstorming: spec 骨架缺「怎么读」必读节标注（章节固定后，阅读路径靠它给出）"
 #    重复与图表分工（2026-12-16）：实测样本里幂等机制被完整叙述 6 次、失败分支 3 次——
 #    根因是图表规范曾要求 flowchart / sequenceDiagram / stateDiagram 各自「覆盖失败分支」。
 #    前两条守新规则，第三条挡旧措辞回灌。
-grep -q '一处定义' skills/brainstorming/doc-guide.md || fail "brainstorming: 「一处定义」规则缺失（同一规则只完整叙述一次，是防重复的锚点）"
-grep -q '同一事实不在两张图里各画一次' skills/brainstorming/doc-guide.md || fail "brainstorming: 缺「一张图一个职责」原则（防三图重复的锚点，规则在 doc-guide 不在图表规范）"
+grep -q '一处定义' skills/brainstorming/spec-guide.md || fail "brainstorming: 「一处定义」规则缺失（同一规则只完整叙述一次，是防重复的锚点）"
+grep -q '同一事实不在两张图里各画一次' skills/brainstorming/spec-guide.md || fail "brainstorming: 缺「一张图一个职责」原则（防三图重复的锚点）"
 #    结构用图（2026-12-17）：样本仍以文字与长表格为主（§8 概念来源链写成文字箭头、
 #    §6/§3.1 单元格塞整段解释）——根因是契约「不规定形态」与「优先用图」都是软话。
-#    现在结构关系一律用图、表单元格写短语；erDiagram 给 §8 实体关系一个示例。
-grep -q '结构关系一律用图' skills/brainstorming/doc-guide.md || fail "brainstorming: 缺「结构关系一律用图」判据（防回退成文字堆）"
-grep -q 'erDiagram' skills/brainstorming/diagram-driven-design.md || fail "diagram-driven-design: 缺 erDiagram 示例（§8 数据设计的实体关系图）"
+#    现在结构关系一律用图、表单元格写短语；erDiagram 给 design §5 实体关系一个示例。
+grep -q '结构关系一律用图' skills/brainstorming/spec-guide.md || fail "brainstorming: 缺「结构关系一律用图」判据（防回退成文字堆）"
+grep -q 'erDiagram' skills/brainstorming/diagram-driven-design.md || fail "diagram-driven-design: 缺 erDiagram 示例（design §5 数据设计的实体关系图）"
+grep -q 'erDiagram' skills/brainstorming/design-guide.md || fail "brainstorming: design §5 未指向 erDiagram（实体关系用图）"
 grep -q '覆盖正常路径 + 异常分支' skills/brainstorming/diagram-driven-design.md && fail "diagram-driven-design: flowchart 仍要求覆盖异常分支（失败分支归失败矩阵，三张图各画一遍即重复）"
 #    稳定编号与待澄清（2026-12-16，对照 spec-kit / Kiro / OpenSpec）：需求没有可枚举单位时，
 #    计划自审的「spec 覆盖」无法逐条执行；章节锚点随改名失效，编号才是稳定引用面。
-grep -q '稳定编号' skills/brainstorming/doc-guide.md || fail "brainstorming: 稳定编号规则缺失（R/D/G 编号是设计与计划之间的引用面）"
-grep -q '待澄清' skills/brainstorming/doc-guide.md || fail "brainstorming: 待澄清标记缺失（自审「修掉占位符」与「把问题带给用户」会互相矛盾）"
-grep -q '编号是引用面' skills/writing-plans/SKILL.md || fail "writing-plans: 设计文档索引未以编号为引用面（章节名可改，锚点会失效）"
+grep -q '稳定编号' skills/brainstorming/spec-guide.md || fail "brainstorming: 稳定编号规则缺失（R/D/G 编号是 spec 与计划之间的引用面）"
+grep -q '待澄清' skills/brainstorming/spec-guide.md || fail "brainstorming: 待澄清标记缺失（自审「修掉占位符」与「把问题带给用户」会互相矛盾）"
+grep -q '编号是引用面' skills/writing-plans/SKILL.md || fail "writing-plans: 规格索引未以编号为引用面（章节名可改，锚点会失效）"
 #    三类发现（2026-12-17 往返）：先加了一次外部通读（fresh 子代理通读），同日撤回——
 #    它抓到的是语义错误而非排版，但起作用的是「固定输出形状」不是 fresh context，且每次派发约 8–10k token。
 #    现在形状留在自审里：写下三类发现、每条带 file:line、没有就写「无」。
-grep -q '三类发现' skills/brainstorming/doc-guide.md || fail "brainstorming: 自审缺「三类发现」固定输出形状（外部通读并入自审后，输出形状是唯一保留的东西——写下来才查得出来）"
-#    按需加载指针（2026-12-17）：设计文档与蓝图指导合并为 doc-guide.md，SKILL.md 只留主干。
+grep -q '三类发现' skills/brainstorming/spec-guide.md || fail "brainstorming: spec 自审缺「三类发现」固定输出形状"
+grep -q '三类发现' skills/brainstorming/design-guide.md || fail "brainstorming: design 自审缺「三类发现」固定输出形状"
+#    按需加载指针（2026-12-17）：SKILL.md 只留主干，三份 guide 按阶段先 Read。
 #    指针不写「先 Read」会被跳过——规则进了不加载的文件，等于没写。
-grep -q '先 Read \[doc-guide.md\]' skills/brainstorming/SKILL.md || fail "brainstorming: 缺 doc-guide 的强制指针（按需加载不写「先 Read」会被跳过）"
+for g in blueprint-guide spec-guide design-guide; do
+  grep -q "先 Read \[$g.md\]" skills/brainstorming/SKILL.md || fail "brainstorming: 缺 $g.md 的强制指针（按需加载不写「先 Read」会被跳过）"
+done
+#    四段流程门控与路径（2026-12-17）：蓝图 → spec → design → plan，每份书面文档一道批准门。
+grep -q '书面 spec 批准 → 才允许写 design 文件' skills/brainstorming/SKILL.md || fail "brainstorming: HARD-GATE 缺 spec→design 阶段授权（跨层一步批准即跳级）"
+grep -q '书面 design 批准 → 才允许调用 writing-plans' skills/brainstorming/SKILL.md || fail "brainstorming: HARD-GATE 缺 design→writing-plans 阶段授权"
+grep -q 'docs/superpowers/blueprints/YYYY-MM-DD-<topic>-blueprint.md' skills/brainstorming/SKILL.md || fail "brainstorming: 缺蓝图产出路径（蓝图为按需产出）"
+grep -q 'docs/superpowers/specs/YYYY-MM-DD-<topic>-spec.md' skills/brainstorming/SKILL.md || fail "brainstorming: 缺 spec 产出路径"
+grep -q 'docs/superpowers/designs/YYYY-MM-DD-<topic>-design.md' skills/brainstorming/SKILL.md || fail "brainstorming: 缺 design 产出路径"
+grep -q 'erDiagram\|classDiagram\|flowchart' skills/brainstorming/blueprint-guide.md && fail "brainstorming: 蓝图不产 Mermaid 正式图表骨架图（正式图表归 spec / design）"
 #    计划内容判据（2026-12-10）：与设计文档同形，避免犯同样的错。
 #    第二条防瘦身误删分层机制——契约任务永远 Layer 0 是分层并行的前提。
 grep -q '模型猜不到' skills/writing-plans/SKILL.md || fail "writing-plans: 计划内容判据缺失（只写模型猜不到或猜错代价高的东西）"
@@ -138,7 +158,9 @@ grep -q '\*\*优点' skills/subagent-driven-development/spec-reviewer-prompt.md 
 grep -q '每一项创建任务' skills/brainstorming/SKILL.md && fail "brainstorming: 「为每一项创建任务」与 using-superpowers「不为每个 checkbox 建任务」矛盾"
 grep -q '证明每一步' skills/executing-plans/SKILL.md && fail "executing-plans: 残留「证明每一步」（步骤字段已删）"
 grep -q 'classDiagram' skills/writing-plans/SKILL.md || fail "writing-plans: 未引用 classDiagram 规范（跨端 DTO 与模块契约的语法都在 diagram-driven-design）"
-grep -q '跨端 Request/Response DTO 例外' skills/writing-plans/SKILL.md || fail "writing-plans: 缺跨端 DTO 例外说明（设计文档 §7 已定义，Layer 0 不重画）"
+grep -q '跨端 Request/Response DTO 例外' skills/writing-plans/SKILL.md || fail "writing-plans: 缺跨端 DTO 例外说明（design §4 已定义，Layer 0 不重画）"
+grep -q 'design §4 已用 classDiagram 定义' skills/writing-plans/SKILL.md || fail "writing-plans: 跨端 DTO 例外未指向 design §4（doc-guide 已拆为 spec-guide / design-guide）"
+grep -q '技术方案' skills/writing-plans/SKILL.md && fail "writing-plans: 计划层出现「技术方案」（怎么做归 design，计划只写 tasks）"
 #    流程断链（2026-12-11 断链普查）：① 技能名裸用——Skill 工具调用要完整名
 #    ② Bounded 路径不加载 brainstorming，它独有的「纯文档交付跳过 code-review」规则就没人说了
 #    ③ ONE fix / 自己修正是 receiving-code-review 的精确触发点，不指向它等于靠运气

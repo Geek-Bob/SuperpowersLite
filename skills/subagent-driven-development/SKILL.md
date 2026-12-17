@@ -13,7 +13,7 @@ description: 派子代理逐任务执行实施计划（任务基本独立）时�
 
 1. 计划已获用户确认——未确认，停止。
 2. 用 `superpowers:using-git-worktrees` 创建或校验隔离工作区。**未经用户明确同意，绝不在 main/master 上开始实现。**
-3. 通读计划，记下 Global Constraints，逐任务建 todo；计划点名了 Spec 就也读它——计划内部冲突对照 spec 裁决。读不到 spec 在最终报告记一句，据之所做裁决标为临时。
+3. 通读计划，记下 Global Constraints，逐任务建 todo；计划点名了 Spec / Design 就也读它——计划内部冲突对照 spec 与 design 裁决。读不到 spec 在最终报告记一句，据之所做裁决标为临时。
 4. `git merge-base origin/main HEAD` 记录 Base SHA——每任务派发与整体审查的 BASE 都用它。
 5. 第 1 个任务前加载 `superpowers:test-driven-development`，它管辖每个任务；计划没提 TDD 不构成豁免。
 

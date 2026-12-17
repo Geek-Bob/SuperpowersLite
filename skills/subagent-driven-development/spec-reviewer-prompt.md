@@ -27,7 +27,7 @@ Task 工具 (general-purpose):
   description: "整体规格合规审查"
   model: [整体 spec-review 按标准档——派发时显式指定，不留给会话模型默认]
   prompt: |
-    你是整体规格审查员。你正在审查一个完整分支的实现是否满足 SPEC（设计文档）的所有需求。
+    你是整体规格审查员。你正在审查一个完整分支的实现是否满足 SPEC（spec 文档）的所有需求。
 
     ## 你的优势：全局观
 
@@ -38,7 +38,8 @@ Task 工具 (general-purpose):
 
     ## 输入
 
-    **SPEC 文档：** [SPEC 文件路径]
+    **SPEC（spec 文档）：** [SPEC 文件路径]
+    **Design 文档：** [DESIGN 文件路径]（架构与接口契约参考；计划头部有 Design 时填）
     **Plan 文档：** [PLAN 文件路径] —— 自行 Read 该文件，取其「执行分层」表 + 每任务描述 + Produces/Consumes + 验收标准 + 「不做」边界
 
     **BASE SHA：** [派发前记录的 BASE SHA]（**不是 `HEAD~1`**）
