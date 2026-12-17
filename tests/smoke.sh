@@ -63,7 +63,7 @@ grep -q '每任务审查门' skills/writing-plans/SKILL.md && fail "writing-plan
 #    模块接口签名与共享类型字段级定义归计划层 Layer 0 契约任务。官方无蓝图概念，
 #    下游同步时容易被官方措辞盖回去——这四条是防回退的锚点。
 grep -q '蓝图' skills/brainstorming/SKILL.md || fail "brainstorming: 蓝图层规则缺失（三层结构被同步覆盖）"
-grep -q '目录结构' skills/brainstorming/SKILL.md || fail "brainstorming: 设计层契约缺「目录结构」（应为契约第一条）"
+grep -q '模块拆分与职责' skills/brainstorming/SKILL.md || fail "brainstorming: 骨架缺「模块拆分与职责」（职责边界是并行开发的前提）"
 grep -q '暴露的接口签名' skills/brainstorming/SKILL.md && fail "brainstorming: 仍要求设计文档写模块接口签名（应归计划层 Layer 0 契约任务）"
 grep -q '公共类型（Domain Types、DTO、Props）' skills/brainstorming/SKILL.md && fail "brainstorming: 仍要求设计文档写共享类型字段级定义（应归计划层）"
 #    classDiagram 归计划层（2026-12-10）：带字段与方法签名，由 Layer 0 契约任务画；
@@ -77,8 +77,8 @@ grep -q '模型猜不到' skills/brainstorming/SKILL.md || fail "brainstorming: 
 #    设计文档骨架（2026-12-11）：通读区六类角色 + 查表区 + 五条写作规则；槽位名可调。
 #    骨架保证每份设计文档同一阅读契约；下次同步重译 brainstorming 时容易被当排版细节清掉。
 #    断言串只存在于骨架节内——第 5 步与「展示设计」也提到骨架名，用它们当锚点会漏掉整节被删的情况。
-grep -q '设计文档骨架（默认形状）' skills/brainstorming/SKILL.md || fail "brainstorming: 设计文档骨架缺失（阅读契约与六类角色是「每份文档同一形状」的保证）"
-grep -q '参考区（查表用，不要求通读）' skills/brainstorming/SKILL.md || fail "brainstorming: 骨架缺「参考区」（主线与查表分层的锚点）"
+grep -q '设计文档骨架（十节固定）' skills/brainstorming/SKILL.md || fail "brainstorming: 设计文档骨架缺失（十节固定是「每份文档同一形状、读者靠章节名导航」的保证）"
+grep -q '怎么读：拍板读' skills/brainstorming/SKILL.md || fail "brainstorming: 骨架缺「怎么读」必读节标注（章节固定后，阅读路径靠它给出）"
 #    重复与图表分工（2026-12-16）：实测样本里幂等机制被完整叙述 6 次、失败分支 3 次——
 #    根因是图表规范曾要求 flowchart / sequenceDiagram / stateDiagram 各自「覆盖失败分支」。
 #    前两条守新规则，第三条挡旧措辞回灌。

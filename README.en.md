@@ -139,7 +139,7 @@ Every adoption and rejection of an upstream difference records its reason — ot
 | Item | Number |
 |------|--------|
 | Skills | **13** (upstream 15) |
-| Largest skill file | **14,928 bytes** — Lite's own red line is 16 KB (16,000 bytes); Claude Code truncates re-attached skills at 20,000 after compaction, so the red line keeps a 20% margin |
+| Largest skill file | **15,035 bytes** — Lite's own red line is 16 KB (16,000 bytes); Claude Code truncates re-attached skills at 20,000 after compaction, so the red line keeps a 20% margin |
 | Replies you send, full Architectural run | **4** (measured; Lite's own older section-by-section approval took 8–10. **This is Lite before vs after** — upstream v7.0.2 also approves the design in one go, so it is not a difference vs upstream) |
 | Helper scripts | **0** — context blocking by rules (pointer dispatch + subagents run git diff themselves) |
 | Mechanical assertions | `bash tests/smoke.sh`, **8 categories, 56 assertions** |
