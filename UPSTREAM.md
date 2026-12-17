@@ -45,7 +45,7 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | **修 `@file` force-load 引用（3 处）** | 6.0.0 | TDD / writing-skills | `@file` 语法立即 force-load，烧 200k+ 上下文——直接命中判据 2 |
 | **brainstorming 意图回述**（发现意图→回述供纠正→带进设计） | 6.4.1 | `brainstorming/SKILL.md` | 官方头号新增，漏检设计方向的源头；请求已含目的时直接回述，不加流程长度 |
 | **code-reviewer `Declined to judge` 清单 + 合理用户期望判据** | 6.4.1 | `requesting-code-review/code-reviewer.md` | spec 沉默 ≠ 许可；搁置判定逐条上呈，不被静默丢弃 |
-| **文档审查自审化** | 6.0.0–6.4.1 | writing-plans（设计侧 2026-12-17 部分推翻，见「实现者视角」行） | 官方 `Self-Review` 明写 "not a subagent dispatch"。官方自审 4 项含 `placeholder scan` 与 `scope check`，Lite 已补（v1）。计划侧仍自审——计划有机械可验面，作者自己 grep 就够 |
+| **文档审查自审化** | 6.0.0–6.4.1 | brainstorming / writing-plans | 官方 `Self-Review` 明写 "not a subagent dispatch"。官方自审 4 项含 `placeholder scan` 与 `scope check`，Lite 已补（v1）。设计侧试过派发、同日撤回（见「实现者视角」行）；两侧都是作者自审 |
 | **Native 末尾审查用最强模型** | 6.4.1 | `executing-plans/SKILL.md` | 内联执行省了每任务 fresh context，末尾审查员是整轮唯一一次买独立视角，不该降级 |
 | **计划 `Spec:` 指针** | 6.3.0 | `writing-plans/SKILL.md` | 计划冲突对着设计裁决，而不是猜 |
 | **小任务合并派发** | 6.3.0 | SDD | 每次派发重付数十 k 固定开销，同形小任务最付不起 |
@@ -71,7 +71,7 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | **篇幅比例自审（Proportion）** | 6.4.2 | writing-plans | 计划几倍长于 spec 就是代码转录——直接钉住 Lite「计划是契约不是代码副本」的核心 |
 | **问问题纪律** | 7.0.2 | brainstorming | 只在答案会改变构建内容、且现有材料没回答时才问；没说 why 先问 why；有可命名的选择给选项+推荐；不问流程问题。官方实测 filler questions 41→23 |
 | **`.superpowers/sdd/.gitignore` 只在不存在时创建** | 7.0.0 | SDD | 每次覆盖会毁掉仓库自己提交的版本（例如要跟踪某些产出） |
-| **实现者视角（builder check）** | 7.0.0 | brainstorming | 官方派 fresh 子代理拿 builder 视角。Lite 原用「换身份重读」覆盖（2026-09-30 裁决「要视角不要派发」）；**2026-12-17 推翻，改为全量采纳**：连续几轮实测作者自审抓不到自己的违规——「一处定义」「内容判据」「别写成都可配置」规则都在，文档照样违反。加规则治不了执行，换读者才治。落地为「外部通读」一步：fresh 子代理只带文档与三条读者契约、不带讨论上下文，一轮不循环 |
+| **实现者视角（builder check）** | 7.0.0 | brainstorming | 官方派 fresh 子代理拿 builder 视角。Lite 用「换身份重读」覆盖（2026-09-30 裁决「要视角不要派发」）。**2026-12-17 试过全量采纳，同日撤回**：那次外部通读确实抓到语义错误（幂等只挡已写库那次，失败重试仍计费），但起作用的是**固定输出形状**（三类发现、每条带 `file:line`、没有就写「无」），不是 fresh context；且每次派发约 8–10k token，契约化后规则量已从 6 条板式降到 3 条契约。现在形状留在自审里，不派发——**下次别再试派发** |
 | **计划审查改回作者自审** | 6.4.2 | writing-plans | 官方明写 "not a subagent dispatch" + "fix and move on" 并删了模板。**推翻 Lite 2026-09-30 的「计划侧派子代理」裁决**；DAG 机械约束（依赖环 / 文件冲突 / Task 引用）改为自审里的机械核对步骤——机械可验的不该花一次派发 |
 | **设计一次呈现，不逐章节批准** | 7.0.2 | brainstorming | 原「每个章节获得用户批准」把一次呈现拆成 N 轮往返（Architectural 全程要用户回 8–10 次）。改为一次呈现整份设计、用户指出要改的章节 → **全程 3–4 次**。官方 v7.0.2 同向。**代价已知**：失去逐章节早期纠偏，赌「整份一次看完」成本更低；真实任务返工变多则退回 |
 | **finishing 整体复用官方原文**（含平台中立 PR 创建 + 基线分支防护） | 6.4.1 | `finishing-a-development-branch/SKILL.md` | diff 205→0 归入对照层，消灭维护面（判据 4）；官方正文已覆盖 Lite 两条独有合理化条目，且多一条 Lite 缺失的基线防护。**代价：** 放弃该文件中文化、吊销「硬编码 `gh`」裁定——核销明细见基线表末段 |
@@ -92,9 +92,9 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | **#2320 控制器降档嵌套** | 6.4.1 | Lite 极简路线：主会话即控制器，嵌套降档徒增复杂度；要省成本直接换更便宜的会话模型 | 深度成本敏感场景少一档省法；可接受 |
 | **#2089 审查员重读不可读证据** | 6.3.0 | 部分承接：「无法从 diff 判定」+ 按需读代码已覆盖主语义；重读 vs 重跑的显式区分不引入（零脚本路线） | 极端场景审查员多跑一次套件；可接受 |
 | **Kimi/Pi/Antigravity/Devin/Hermes/Grok/OpenCode/Muse/Qwen 平台** | 6.0.0–6.4.1 | Lite 只支持 Codex/Copilot/Gemini 三平台 | 少数平台用户不可用 |
-| **`spec-document-reviewer-prompt.md`**（设计文档审查员模板） | — | **用户裁决删除**（2026-09-30）。该模板在 `skills/` 内本就零引用（官方与 Lite 两边都是孤儿）。2026-12-17 设计侧恢复一次外部通读，但**不恢复模板文件**——输出形状内联在技能里，三行就够 | 无 |
+| **`spec-document-reviewer-prompt.md`**（设计文档审查员模板） | — | **用户裁决删除**（2026-09-30）。该模板在 `skills/` 内本就零引用（官方与 Lite 两边都是孤儿）。设计文档审计是作者自审 + 固定输出形状，不派发 | 无 |
 | **pre-flight 预检** | 6.0.0 | 上移至 writing-plans DAG——依赖在分层时已解析 | 无 |
-| **SDD 拆 7 个 `references/`**（抗压缩） | 7.0.1 | 官方为防 Claude Code 压缩后重附技能截断在 20,000 字符而拆。**Lite 瘦身已达标**：2026-12-17 实测最大 SDD 14,744 / writing-plans 12,588 / brainstorming 5,756 bytes，全 <16 KB 红线，且少 7 个维护面 | 无 |
+| **SDD 拆 7 个 `references/`**（抗压缩） | 7.0.1 | 官方为防 Claude Code 压缩后重附技能截断在 20,000 字符而拆。**Lite 瘦身已达标**：2026-12-17 实测最大 SDD 14,744 / writing-plans 12,588 / brainstorming 5,301 bytes，全 <16 KB 红线，且少 7 个维护面 | 无 |
 | **每任务五轮 fix loop** | 7.0.1–7.0.2 | Lite 早已拒绝任务级审查；整体审查已改「一轮 + 逐条核对 + 冲突上呈（上限 2）」。官方 v7.0.1 报告的「压缩丢了五轮上限、一个任务跑 18 轮修复」正是每任务循环失控——Lite 结构上没有这个循环 | 无 |
 | **删 `CLAUDE.md`（改读 AGENTS.md）** | 6.4.2 | 官方理由是「Claude Code 只在没有 CLAUDE.md 时读 AGENTS.md，留着会遮住真指南」。**Lite 没有 AGENTS.md**（不接管），该理由不适用；Lite 的 CLAUDE.md 是 28 行项目指引，删了会丢硬约束 | 无 |
 | **`plan-document-reviewer-prompt.md`** | 6.4.2 | 官方删除（"Nothing referenced it"）。Lite 2026-09-30 曾接回并派子代理，2026-12-07 撤回并删除——见「已采纳」末行 | 无 |
@@ -188,7 +188,7 @@ skills/：官方 80 文件 → Lite 25（**删 57 / 共有 23 / 新增 2**）；
 | brainstorming | 452 | 远 | 翻译交织 | 中 | 重译落位 |
 | subagent-driven-development | 465 | 远 | 设计级重写 | 中 | 设计级移植 |
 
-**字节数红线：** Claude Code 压缩后重附技能时截断在 20,000 字符，超出部分整会话丢失；Lite 自定红线 16 KB（16,000 bytes，留 20% 余量），由 `tests/smoke.sh` 第 8 类机械守住。2026-12-17 实测 Lite 全库最大 SDD 14,744 / writing-plans 12,588 / brainstorming 5,756 bytes，**全部低于红线**——这是拒绝官方「拆 references/」方案的依据。
+**字节数红线：** Claude Code 压缩后重附技能时截断在 20,000 字符，超出部分整会话丢失；Lite 自定红线 16 KB（16,000 bytes，留 20% 余量），由 `tests/smoke.sh` 第 8 类机械守住。2026-12-17 实测 Lite 全库最大 SDD 14,744 / writing-plans 12,588 / brainstorming 5,301 bytes，**全部低于红线**——这是拒绝官方「拆 references/」方案的依据。
 
 **2026-09-28 语言分层裁决（收回当日上午的「全文中文化」决策）：** 测试夹具与 diff≤60 的对照层一律英文——保住「直接套 / 小改」的同步能力；diff≥84 的改造层用简体中文——对照性本就靠人读两份文档，翻译不额外损失。清单与检测是 `tests/smoke.sh` 第 4 类断言（权威源）。5 文件（verification / systematic / dispatching / receiving / worktrees）回退英文，「贴近」档从 0 恢复到 5 个；回退时以英文形态保留了两处 Match the Form 实质改造（receiving 的正向配方、worktrees 的 house form 表），未走 `git checkout` 整文件回滚。
 

@@ -90,9 +90,10 @@ grep -q '覆盖正常路径 + 异常分支' skills/brainstorming/diagram-driven-
 grep -q '稳定编号' skills/brainstorming/design-doc-guide.md || fail "brainstorming: 稳定编号规则缺失（R/D/G 编号是设计与计划之间的引用面）"
 grep -q '待澄清' skills/brainstorming/design-doc-guide.md || fail "brainstorming: 待澄清标记缺失（自审「修掉占位符」与「把问题带给用户」会互相矛盾）"
 grep -q '编号是引用面' skills/writing-plans/SKILL.md || fail "writing-plans: 设计文档索引未以编号为引用面（章节名可改，锚点会失效）"
-#    外部通读（2026-12-17）：连续几轮实测作者自审抓不到自己的违规——规则都在，文档照样违反。
-#    换读者才治执行；这一步被当成「多余流程」删掉，就退回加规则的老路。
-grep -q '外部通读' skills/brainstorming/design-doc-guide.md || fail "brainstorming: 外部通读步骤缺失（fresh 子代理不带讨论上下文通读，是治「规则在但没执行」的手段）"
+#    三类发现（2026-12-17 往返）：先加了一次外部通读（fresh 子代理通读），同日撤回——
+#    它抓到的是语义错误而非排版，但起作用的是「固定输出形状」不是 fresh context，且每次派发约 8–10k token。
+#    现在形状留在自审里：写下三类发现、每条带 file:line、没有就写「无」。
+grep -q '三类发现' skills/brainstorming/design-doc-guide.md || fail "brainstorming: 自审缺「三类发现」固定输出形状（外部通读并入自审后，输出形状是唯一保留的东西——写下来才查得出来）"
 #    按需加载指针（2026-12-17）：蓝图与设计文档指导拆成独立文件，SKILL.md 只留主干。
 #    指针不写「先 Read」会被跳过——规则进了不加载的文件，等于没写。
 grep -q '先 Read \[design-doc-guide.md\]' skills/brainstorming/SKILL.md || fail "brainstorming: 缺 design-doc-guide 的强制指针（按需加载不写「先 Read」会被跳过）"
