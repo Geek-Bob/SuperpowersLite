@@ -136,7 +136,7 @@ erDiagram
 
 ### classDiagram
 
-**计划层 Layer 0 契约任务用**——完整契约一次表达：类型、字段、方法签名与依赖关系。**设计文档不画此图。**
+**设计文档 §7 的跨端 Request/Response DTO 与计划层 Layer 0 的模块契约都用它**——完整契约一次表达：类型、字段、方法签名与依赖关系。设计文档只画 §7 的 Request/Response DTO，不画内部模块接口签名。
 
 ```mermaid
 classDiagram
@@ -165,11 +165,26 @@ classDiagram
     IUserService ..> IUserRepository : 依赖
 ```
 
-## 契约表示例
+## 跨端契约示例
 
-**跨端契约表（前后端分离项目必填，写语义不写字段级签名）：**
+**契约表（前后端分离项目必填）：**
 
 | Endpoint | Method | Request | Response |
 |----------|--------|---------|----------|
-| `/api/users` | GET | — | 用户列表 |
-| `/api/users` | POST | 姓名 + 邮箱 | 新建的用户 |
+| `/api/users` | GET | — | `UserResponse` |
+| `/api/users` | POST | `CreateUserRequest` | `UserResponse` |
+
+**Request / Response DTO 用 classDiagram 定义（字段 + 类型）：**
+
+```mermaid
+classDiagram
+    class CreateUserRequest {
+        +string name
+        +string email
+    }
+    class UserResponse {
+        +guid id
+        +string name
+        +string email
+    }
+```

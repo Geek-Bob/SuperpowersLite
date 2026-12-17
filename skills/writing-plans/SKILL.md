@@ -30,7 +30,7 @@ description: 当你有设计文档或多步骤任务的需求时使用，在接�
 
 **每个任务是一个独立可测试的单元**（子代理 15-30 分钟）：产出可工作、已测试的模块/组件；有清晰的输入/输出和验收标准。
 
-**签名归 Layer 0 契约任务：** 设计文档不写模块接口签名与共享类型的字段级定义，它们由 Layer 0 契约任务定义，下游任务经 Produces/Consumes 引用——计划仍先于实现定死契约，分层并行的前提不变。**契约关系用 classDiagram 表达**（类型 + 字段 + 方法签名 + 依赖关系），语法与示例见 [diagram-driven-design.md](../brainstorming/diagram-driven-design.md) 的 classDiagram 节。
+**签名归 Layer 0 契约任务：** 模块接口签名与内部共享类型的字段级定义由 Layer 0 契约任务定义，下游任务经 Produces/Consumes 引用——计划仍先于实现定死契约，分层并行的前提不变。**跨端 Request/Response DTO 例外**：设计文档 §7 已用 classDiagram 定义，Layer 0 契约任务按它落成代码、不重画。**契约关系用 classDiagram 表达**（类型 + 字段 + 方法签名 + 依赖关系），语法与示例见 [diagram-driven-design.md](../brainstorming/diagram-driven-design.md) 的 classDiagram 节。
 
 **一个任务的合格判据：实现者能从它写出恰好一个合理实现。** 要求是**无歧义，不是完备**——Produces 给精确签名与所在文件；验收标准给可外部验证的交付物状态（含 spec 钉住的精确值）；引用别的任务走 Consumes。**函数体由实现者写**（只有签名与测试决定不了的算法、或 spec 固定的精确文案才给 body）。**计划比它描述的代码还长，就是把代码写进去了。**
 

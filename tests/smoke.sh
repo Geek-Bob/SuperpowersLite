@@ -60,16 +60,18 @@ grep -q '先 brainstorming 分类' skills/using-superpowers/SKILL.md && fail "us
 #    没有每任务审查门。拿它当选择判据 = 承诺一个不存在的机制。
 grep -q '每任务审查门' skills/writing-plans/SKILL.md && fail "writing-plans: 执行交接判据提到「每任务审查门」——SDD 无此机制，真实判据是上下文隔离"
 #    三层结构（2026-12-10）：蓝图由用户定、AI 只推荐；设计层契约四条以「目录结构」为首，
-#    模块接口签名与共享类型字段级定义归计划层 Layer 0 契约任务。官方无蓝图概念，
+#    模块接口签名与内部共享类型字段级定义归计划层 Layer 0 契约任务；跨端 Request/Response DTO
+#    由设计文档 §7 用 classDiagram 定义（2026-12-17 裁决）。官方无蓝图概念，
 #    下游同步时容易被官方措辞盖回去——这四条是防回退的锚点。
 grep -q '蓝图只定产品战略需求' skills/brainstorming/doc-guide.md || fail "brainstorming: 蓝图编写指导缺失（三层结构被同步覆盖）"
 grep -q '模块拆分与职责' skills/brainstorming/doc-guide.md || fail "brainstorming: 骨架缺「模块拆分与职责」（职责边界是并行开发的前提）"
 grep -q '暴露的接口签名' skills/brainstorming/doc-guide.md && fail "brainstorming: 仍要求设计文档写模块接口签名（应归计划层 Layer 0 契约任务）"
-grep -q '公共类型（Domain Types、DTO、Props）' skills/brainstorming/doc-guide.md && fail "brainstorming: 仍要求设计文档写共享类型字段级定义（应归计划层）"
-#    classDiagram 归计划层（2026-12-10）：带字段与方法签名，由 Layer 0 契约任务画；
-#    设计文档不画。模块接口表与它重合（同为签名），已删。跨端契约表保留——
-#    endpoint / HTTP method / 状态码 classDiagram 画不出。
-grep -q '每个项目的设计文档必须包含此图' skills/brainstorming/diagram-driven-design.md && fail "diagram-driven-design: classDiagram 被挂回设计文档必含（应归计划层 Layer 0 契约任务）"
+grep -q '公共类型（Domain Types、DTO、Props）' skills/brainstorming/doc-guide.md && fail "brainstorming: 仍要求设计文档写共享类型字段级定义（内部共享类型应归计划层）"
+grep -q 'Request/Response DTO（classDiagram' skills/brainstorming/doc-guide.md || fail "brainstorming: 跨端 Request/Response DTO 未用 classDiagram 定义（跨端契约归设计文档 §7）"
+#    classDiagram 两用（2026-12-17）：设计文档 §7 画跨端 Request/Response DTO；
+#    计划层 Layer 0 画内部模块契约。endpoint / HTTP method / 状态码 / 鉴权 classDiagram 画不出，
+#    仍留在跨端契约表。模块接口表与 classDiagram 重合（同为签名），已删。
+grep -q '每个项目的设计文档必须包含此图' skills/brainstorming/diagram-driven-design.md && fail "diagram-driven-design: classDiagram 被挂回设计文档必含（只有前后端分离项目的 §7 DTO 画）"
 grep -q '模块接口表' skills/brainstorming/diagram-driven-design.md && fail "diagram-driven-design: 模块接口表与 classDiagram 重合（同为签名），应只留 classDiagram"
 #    设计文档内容判据（2026-12-10）：只写模型猜不到或猜错代价高的东西。
 #    模型变强后，文档冗余成了阅读成本的主要来源——这条是防回退锚点。
@@ -135,7 +137,8 @@ grep -q '审查员返回：.*搁置判定' skills/requesting-code-review/code-re
 grep -q '\*\*优点' skills/subagent-driven-development/spec-reviewer-prompt.md || fail "spec-reviewer-prompt: 输出格式缺「优点」节（模板却要求认可优点）"
 grep -q '每一项创建任务' skills/brainstorming/SKILL.md && fail "brainstorming: 「为每一项创建任务」与 using-superpowers「不为每个 checkbox 建任务」矛盾"
 grep -q '证明每一步' skills/executing-plans/SKILL.md && fail "executing-plans: 残留「证明每一步」（步骤字段已删）"
-grep -q 'classDiagram' skills/writing-plans/SKILL.md || fail "writing-plans: 未引用 classDiagram 规范（设计层声明它归计划层 Layer 0，计划层却拿不到规范）"
+grep -q 'classDiagram' skills/writing-plans/SKILL.md || fail "writing-plans: 未引用 classDiagram 规范（跨端 DTO 与模块契约的语法都在 diagram-driven-design）"
+grep -q '跨端 Request/Response DTO 例外' skills/writing-plans/SKILL.md || fail "writing-plans: 缺跨端 DTO 例外说明（设计文档 §7 已定义，Layer 0 不重画）"
 #    流程断链（2026-12-11 断链普查）：① 技能名裸用——Skill 工具调用要完整名
 #    ② Bounded 路径不加载 brainstorming，它独有的「纯文档交付跳过 code-review」规则就没人说了
 #    ③ ONE fix / 自己修正是 receiving-code-review 的精确触发点，不指向它等于靠运气
