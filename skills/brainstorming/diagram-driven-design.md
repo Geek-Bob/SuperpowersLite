@@ -120,17 +120,30 @@ stateDiagram-v2
 
 ### erDiagram
 
-实体关系（数据设计用）：图只画实体与关系，字段与约束写表。
+实体关系（数据设计用）：实体框里写字段名与键约束（PK / FK / UK），关系线标基数；写不下的语义约束与索引意图写表。列类型与迁移写法不写（归实现），图中的类型只表语义。
 
 ```mermaid
 erDiagram
     USER ||--o{ ORDER : 下单
     ORDER ||--|{ ORDER_ITEM : 包含
     PRODUCT ||--o{ ORDER_ITEM : 被购买
+    USER {
+        guid Id PK
+        string Email UK
+    }
     ORDER {
-        guid Id
-        guid UserId
+        guid Id PK
+        guid UserId FK
         string Status
+    }
+    ORDER_ITEM {
+        guid Id PK
+        guid OrderId FK
+        guid ProductId FK
+        int Quantity
+    }
+    PRODUCT {
+        guid Id PK
     }
 ```
 
