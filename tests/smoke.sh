@@ -64,8 +64,8 @@ grep -q '每任务审查门' skills/writing-plans/SKILL.md && fail "writing-plan
 #    下游同步时容易被官方措辞盖回去——这四条是防回退的锚点。
 grep -q '蓝图只定产品战略需求' skills/brainstorming/blueprint-guide.md || fail "brainstorming: 蓝图编写指导缺失（三层结构被同步覆盖）"
 grep -q '模块拆分与职责' skills/brainstorming/design-doc-guide.md || fail "brainstorming: 骨架缺「模块拆分与职责」（职责边界是并行开发的前提）"
-grep -q '暴露的接口签名' skills/brainstorming/SKILL.md && fail "brainstorming: 仍要求设计文档写模块接口签名（应归计划层 Layer 0 契约任务）"
-grep -q '公共类型（Domain Types、DTO、Props）' skills/brainstorming/SKILL.md && fail "brainstorming: 仍要求设计文档写共享类型字段级定义（应归计划层）"
+grep -q '暴露的接口签名' skills/brainstorming/design-doc-guide.md && fail "brainstorming: 仍要求设计文档写模块接口签名（应归计划层 Layer 0 契约任务）"
+grep -q '公共类型（Domain Types、DTO、Props）' skills/brainstorming/design-doc-guide.md && fail "brainstorming: 仍要求设计文档写共享类型字段级定义（应归计划层）"
 #    classDiagram 归计划层（2026-12-10）：带字段与方法签名，由 Layer 0 契约任务画；
 #    设计文档不画。模块接口表与它重合（同为签名），已删。跨端契约表保留——
 #    endpoint / HTTP method / 状态码 classDiagram 画不出。
