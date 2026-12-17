@@ -1,10 +1,10 @@
 # 图表规范与示例
 
-ASCII 框图（布局原型、架构图、组件树）与 Mermaid 图表（流程、时序、状态、实体关系、跨端 DTO）的语法和示例。分工：**spec** 用布局原型（ASCII）+ 流程 / 状态（Mermaid）；**design** 用架构图 / 组件树（flowchart）、时序、实体关系（erDiagram）、跨端 DTO（classDiagram）。什么时候用图、每张图承担什么，见 [spec-guide.md](spec-guide.md) 与 [design-guide.md](design-guide.md)。
+ASCII 框图（布局原型、架构图、组件树）与 Mermaid 图表（流程、时序、状态、实体关系、跨端 DTO）的语法和示例。分工：**spec** 用布局原型（ASCII）+ 流程 / 状态（Mermaid）；**design** 用架构图 / 组件树（flowchart）、时序、实体关系（erDiagram）、跨端 DTO（classDiagram）。ASCII 架构图 / 组件树用于交互讨论——正式文档里只有 spec 的 UI 布局原型保留 ASCII，其余结构图一律转 Mermaid。什么时候用图、每张图承担什么，见 [spec-guide.md](spec-guide.md) 与 [design-guide.md](design-guide.md)。
 
 ## ASCII 框图
 
-框线字符：`─ │ ┌ ┐ └ ┘ ├ ┤ ┬ ┴ ┼`
+交互讨论阶段用。框线字符：`─ │ ┌ ┐ └ ┘ ├ ┤ ┬ ┴ ┼`
 
 ### UI 布局原型
 
@@ -32,7 +32,7 @@ ASCII 框图（布局原型、架构图、组件树）与 Mermaid 图表（流�
 └─────────────────────────────────────────┘
 ```
 
-### 架构图
+### 架构图（交互讨论用；design 正式文档用 flowchart）
 
 标注模块名、端口、数据流向。箭头表达调用方向。
 
@@ -48,7 +48,7 @@ ASCII 框图（布局原型、架构图、组件树）与 Mermaid 图表（流�
                     └───────────────┘     └──────────────┘
 ```
 
-### 组件树
+### 组件树（交互讨论用；design 正式文档用 flowchart）
 
 层级缩进表达包含/依赖关系。
 

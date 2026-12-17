@@ -107,8 +107,8 @@ forbid skills/brainstorming/diagram-driven-design.md '每个项目的设计文�
 forbid skills/brainstorming/diagram-driven-design.md '模块接口表' "diagram-driven-design: 模块接口表与 classDiagram 重合（同为签名），应只留 classDiagram"
 #    内容判据（2026-12-10）：只写模型猜不到或猜错代价高的东西。
 #    模型变强后，文档冗余成了阅读成本的主要来源——这条是防回退锚点。
-need skills/brainstorming/spec-guide.md '模型猜不到' "brainstorming: spec 内容判据缺失（只写模型猜不到或猜错代价高的东西）"
-need skills/brainstorming/design-guide.md '模型猜不到' "brainstorming: design 内容判据缺失（只写模型猜不到或猜错代价高的东西）"
+#    2026-12-17 去重：三份 guide 共用规则（内容判据 / 一处定义 / 形态 / 待澄清 / 呈现节奏 / 自审表）上收到 SKILL。
+need skills/brainstorming/SKILL.md '模型猜不到' "brainstorming: 共用内容判据缺失（只写模型猜不到或猜错代价高的东西）"
 #    spec 骨架（2026-12-17）：五节固定（概述/目标/功能规格/非功能/验收）；design 五节（架构/模块/选型/契约/数据）。
 #    骨架保证每份文档同一阅读契约；下次同步重译 brainstorming 时容易被当排版细节清掉。
 need skills/brainstorming/spec-guide.md '骨架（五节固定）' "brainstorming: spec 骨架缺失（五节固定是「每份文档同一形状、读者靠章节名导航」的保证）"
@@ -117,26 +117,29 @@ need skills/brainstorming/design-guide.md '架构模式与分层' "brainstorming
 need skills/brainstorming/spec-guide.md '怎么读：拍板读' "brainstorming: spec 骨架缺「怎么读」必读节标注（章节固定后，阅读路径靠它给出）"
 #    重复与图表分工（2026-12-16）：实测样本里幂等机制被完整叙述 6 次、失败分支 3 次——
 #    根因是图表规范曾要求 flowchart / sequenceDiagram / stateDiagram 各自「覆盖失败分支」。
-#    前两条守新规则，第三条挡旧措辞回灌。
-need skills/brainstorming/spec-guide.md '一处定义' "brainstorming: 「一处定义」规则缺失（同一规则只完整叙述一次，是防重复的锚点）"
-need skills/brainstorming/spec-guide.md '同一事实不在两张图里各画一次' "brainstorming: 缺「一张图一个职责」原则（防三图重复的锚点）"
+#    前两条守新规则，第三条挡旧措辞回灌；2026-12-17 起这些共用规则只在 SKILL「文档共用规则」持有。
+need skills/brainstorming/SKILL.md '一处定义：' "brainstorming: 「一处定义」规则缺失（同一规则只完整叙述一次，是防重复的锚点）"
+need skills/brainstorming/SKILL.md '同一事实不在两张图里各画一次' "brainstorming: 缺「一张图一个职责」原则（防三图重复的锚点）"
 #    结构用图（2026-12-17）：样本仍以文字与长表格为主（§8 概念来源链写成文字箭头、
 #    §6/§3.1 单元格塞整段解释）——根因是契约「不规定形态」与「优先用图」都是软话。
 #    现在结构关系一律用图、表单元格写短语；erDiagram 给 design §5 实体关系一个示例。
-need skills/brainstorming/spec-guide.md '结构关系一律用图' "brainstorming: 缺「结构关系一律用图」判据（防回退成文字堆）"
+need skills/brainstorming/SKILL.md '结构关系一律用图' "brainstorming: 缺「结构关系一律用图」判据（防回退成文字堆）"
 need skills/brainstorming/diagram-driven-design.md 'erDiagram' "diagram-driven-design: 缺 erDiagram 示例（design §5 数据设计的实体关系图）"
 need skills/brainstorming/design-guide.md 'erDiagram' "brainstorming: design §5 未指向 erDiagram（实体关系用图）"
 forbid skills/brainstorming/diagram-driven-design.md '覆盖正常路径 + 异常分支' "diagram-driven-design: flowchart 仍要求覆盖异常分支（失败分支归失败矩阵，三张图各画一遍即重复）"
 #    稳定编号与待澄清（2026-12-16，对照 spec-kit / Kiro / OpenSpec）：需求没有可枚举单位时，
 #    计划自审的「spec 覆盖」无法逐条执行；章节锚点随改名失效，编号才是稳定引用面。
+#    2026-12-17：待澄清定义只有一个家（SKILL 共用规则），guide 不再各自复制。
 need skills/brainstorming/spec-guide.md '稳定编号' "brainstorming: 稳定编号规则缺失（R/D/G 编号是 spec 与计划之间的引用面）"
-need skills/brainstorming/spec-guide.md '待澄清' "brainstorming: 待澄清标记缺失（自审「修掉占位符」与「把问题带给用户」会互相矛盾）"
+need skills/brainstorming/SKILL.md '待澄清标记：' "brainstorming: 待澄清标记缺失（自审「修掉占位符」与「把问题带给用户」会互相矛盾）"
+for f in skills/brainstorming/spec-guide.md skills/brainstorming/design-guide.md; do
+  forbid "$f" '**待澄清标记：**' "brainstorming: 待澄清标记又在 guide 里复制了一份（共用规则只在 SKILL）"
+done
 need skills/writing-plans/SKILL.md '编号是引用面' "writing-plans: 规格索引未以编号为引用面（章节名可改，锚点会失效）"
 #    三类发现（2026-12-17 往返）：先加了一次外部通读（fresh 子代理通读），同日撤回——
 #    它抓到的是语义错误而非排版，但起作用的是「固定输出形状」不是 fresh context，且每次派发约 8–10k token。
-#    现在形状留在自审里：写下三类发现、每条带 file:line、没有就写「无」。
-need skills/brainstorming/spec-guide.md '三类发现' "brainstorming: spec 自审缺「三类发现」固定输出形状"
-need skills/brainstorming/design-guide.md '三类发现' "brainstorming: design 自审缺「三类发现」固定输出形状"
+#    现在形状留在自审里：写下三类发现、每条带 file:line、没有就写「无」。自审表合并到 SKILL 共用规则。
+need skills/brainstorming/SKILL.md '三类发现' "brainstorming: 自审缺「三类发现」固定输出形状"
 #    按需加载指针（2026-12-17）：SKILL.md 只留主干，三份 guide 按阶段先 Read。
 #    指针不写「先 Read」会被跳过——规则进了不加载的文件，等于没写。
 for g in blueprint-guide spec-guide design-guide; do
@@ -145,6 +148,14 @@ done
 #    四段流程门控与路径（2026-12-17）：蓝图 → spec → design → plan，每份书面文档一道批准门。
 need skills/brainstorming/SKILL.md '书面 spec 批准 → 才允许写 design 文件' "brainstorming: HARD-GATE 缺 spec→design 阶段授权（跨层一步批准即跳级）"
 need skills/brainstorming/SKILL.md '书面 design 批准 → 才允许调用 writing-plans' "brainstorming: HARD-GATE 缺 design→writing-plans 阶段授权"
+need skills/brainstorming/SKILL.md '蓝图只解锁第一个版本的 spec' "brainstorming: Red Flag 未写明蓝图批准只解锁第一个版本的 spec"
+#    归属收口（2026-12-17 整体审查）：失败码归 spec §3.3，design §4 只写传输映射；design 自审需求一致性条件化。
+need skills/brainstorming/spec-guide.md '失败场景、用户可见表现与失败码 → §3.3' "brainstorming: 失败码归属缺失（归 spec §3.3，design 只写传输映射）"
+need skills/brainstorming/design-guide.md '引用 spec 的失败码' "brainstorming: design §4 未写明引用 spec 失败码（不得重定义错误码）"
+need skills/brainstorming/SKILL.md '有蓝图时一并对照蓝图' "brainstorming: design 自审需求一致性未条件化（无蓝图时不成立）"
+forbid skills/brainstorming/design-guide.md '对照 spec 与蓝图' "brainstorming: design 自审仍无条件对照蓝图（无蓝图时不成立）"
+#    共用规则已上收 SKILL（去重防漂移）：guide 不得再各自复制待澄清 / 自审表。
+need skills/brainstorming/SKILL.md '文档共用规则' "brainstorming: 缺「文档共用规则」节（共用规则必须单一持有，guide 只留特有部分）"
 need skills/brainstorming/SKILL.md 'docs/superpowers/blueprints/YYYY-MM-DD-<topic>-blueprint.md' "brainstorming: 缺蓝图产出路径（蓝图为按需产出）"
 need skills/brainstorming/SKILL.md 'docs/superpowers/specs/YYYY-MM-DD-<topic>-spec.md' "brainstorming: 缺 spec 产出路径"
 need skills/brainstorming/SKILL.md 'docs/superpowers/designs/YYYY-MM-DD-<topic>-design.md' "brainstorming: 缺 design 产出路径"
@@ -171,9 +182,16 @@ need skills/writing-plans/SKILL.md '**不做：**' "writing-plans: 任务结构�
 #    executing-plans 的执行模型同步改为按验收标准，放弃官方 Expected: 机制。
 forbid skills/writing-plans/SKILL.md '**步骤：**' "writing-plans: 任务结构复活「步骤」字段（契约归 Produces、验收归验收标准，步骤是实现者的路径）"
 forbid skills/executing-plans/SKILL.md 'Expected:' "executing-plans: 仍依赖计划的 Expected: 行（步骤字段已删，执行模型应按验收标准）"
-#    逐级职责（2026-12-10 第七调）：蓝图 → 设计文档 → 计划，计划只读设计文档。
+#    逐级职责（2026-12-10 第七调）：spec / design → 计划，计划只读 spec / design。
 #    计划层出现「蓝图」即职责越级——机械可验的边界不该靠人读。
-forbid skills/writing-plans/SKILL.md '蓝图' "writing-plans: 计划层出现蓝图引用（计划只对设计文档负责，蓝图是设计层的上游）"
+forbid skills/writing-plans/SKILL.md '蓝图' "writing-plans: 计划层出现蓝图引用（计划只对 spec / design 负责，蓝图是上游）"
+#    计划层整体审查（2026-12-17）：文件结构映射与各任务「文件」字段重复，已删；不得再用「子项目」；
+#    spec / design 覆盖、Global Constraints 只列逐字值、版本/板块拆分退回 brainstorming。
+forbid skills/writing-plans/SKILL.md '## 文件结构映射' "writing-plans: 计划头部仍有「文件结构映射」（与各任务「文件」字段重复，已删）"
+forbid skills/writing-plans/SKILL.md '子项目' "writing-plans: 术语未统一为「版本/板块」"
+need skills/writing-plans/SKILL.md 'spec / design 覆盖' "writing-plans: 自审缺 design 覆盖维度（design §1–§5 的实现落点无人检查）"
+need skills/writing-plans/SKILL.md '只列逐字精确值' "writing-plans: Global Constraints 未限定只列逐字精确值（选型理由归 design §3）"
+need skills/writing-plans/SKILL.md '退回 brainstorming 拆分为版本/板块' "writing-plans: 范围检查越层（多版本应退回 brainstorming 拆，不在计划层拆）"
 #    技能审查（2026-12-11 全量 review）：P0 真实矛盾与 P1 断链的机械守护。
 #    取任务命令写成字面量占位符 N——计划里是 Task 0/1/2，按字面 grep 匹配不到任何行，
 #    EP 取任务与 SDD 行号解析都靠它，照抄即失效。
