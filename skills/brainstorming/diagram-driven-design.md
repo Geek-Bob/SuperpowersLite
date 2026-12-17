@@ -1,6 +1,6 @@
 # 图表规范与示例
 
-ASCII 框图（布局 / 层级）与 Mermaid 图表（流程 / 时序 / 状态 / 实体关系）的语法和示例。设计文档里布局原型保留 ASCII，其余转 Mermaid；什么时候用图、每张图承担什么，见 [doc-guide.md](doc-guide.md)。
+ASCII 框图（布局原型、架构图、组件树）与 Mermaid 图表（流程、时序、状态、实体关系、跨端 DTO）的语法和示例。设计文档里布局原型保留 ASCII，其余转 Mermaid（架构图、组件树用 flowchart）；什么时候用图、每张图承担什么，见 [doc-guide.md](doc-guide.md)。
 
 ## ASCII 框图
 
@@ -69,6 +69,8 @@ App
 直接嵌入 markdown 代码块，GitHub 原生渲染。
 
 ### flowchart
+
+流程、架构图、组件树都用它：节点是步骤 / 模块 / 组件，箭头是走向 / 依赖 / 包含。
 
 ```mermaid
 flowchart TD

@@ -59,7 +59,7 @@ grep -q '先 brainstorming 分类' skills/using-superpowers/SKILL.md && fail "us
 #    执行二选一的判据：SDD 任务级只有任务自审（SKILL.md「任务级只有任务自审」），
 #    没有每任务审查门。拿它当选择判据 = 承诺一个不存在的机制。
 grep -q '每任务审查门' skills/writing-plans/SKILL.md && fail "writing-plans: 执行交接判据提到「每任务审查门」——SDD 无此机制，真实判据是上下文隔离"
-#    三层结构（2026-12-10）：蓝图由用户定、AI 只推荐；设计层契约四条以「目录结构」为首，
+#    三层结构（2026-12-10）：蓝图由用户定、AI 只推荐；设计层契约落在 §4 架构 / §5 模块 / §7 接口契约，
 #    模块接口签名与内部共享类型字段级定义归计划层 Layer 0 契约任务；跨端 Request/Response DTO
 #    由设计文档 §7 用 classDiagram 定义（2026-12-17 裁决）。官方无蓝图概念，
 #    下游同步时容易被官方措辞盖回去——这四条是防回退的锚点。
