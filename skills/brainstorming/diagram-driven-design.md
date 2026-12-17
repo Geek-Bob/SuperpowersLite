@@ -1,6 +1,6 @@
 # 图表规范与示例
 
-ASCII 框图与 Mermaid 图表的语法和示例。什么时候用图、每张图承担什么，见 [doc-guide.md](doc-guide.md)。
+ASCII 框图（布局 / 层级）与 Mermaid 图表（流程 / 时序 / 状态 / 实体关系）的语法和示例。设计文档里布局原型保留 ASCII，其余转 Mermaid；什么时候用图、每张图承担什么，见 [doc-guide.md](doc-guide.md)。
 
 ## ASCII 框图
 
@@ -116,6 +116,22 @@ stateDiagram-v2
     验证中 --> 成功态: 验证通过
     错误态 --> 填写中: 抖动结束
     成功态 --> [*]
+```
+
+### erDiagram
+
+实体关系（数据设计用）：图只画实体与关系，字段与约束写表。
+
+```mermaid
+erDiagram
+    USER ||--o{ ORDER : 下单
+    ORDER ||--|{ ORDER_ITEM : 包含
+    PRODUCT ||--o{ ORDER_ITEM : 被购买
+    ORDER {
+        guid Id
+        guid UserId
+        string Status
+    }
 ```
 
 ### classDiagram

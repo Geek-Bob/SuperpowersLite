@@ -84,6 +84,11 @@ grep -q '怎么读：拍板读' skills/brainstorming/doc-guide.md || fail "brain
 #    前两条守新规则，第三条挡旧措辞回灌。
 grep -q '一处定义' skills/brainstorming/doc-guide.md || fail "brainstorming: 「一处定义」规则缺失（同一规则只完整叙述一次，是防重复的锚点）"
 grep -q '同一事实不在两张图里各画一次' skills/brainstorming/doc-guide.md || fail "brainstorming: 缺「一张图一个职责」原则（防三图重复的锚点，规则在 doc-guide 不在图表规范）"
+#    结构用图（2026-12-17）：样本仍以文字与长表格为主（§7 概念来源链写成文字箭头、
+#    §5/§8.1 单元格塞整段解释）——根因是契约「不规定形态」与「优先用图」都是软话。
+#    现在结构关系一律用图、表单元格写短语；erDiagram 给 §7 实体关系一个示例。
+grep -q '结构关系一律用图' skills/brainstorming/doc-guide.md || fail "brainstorming: 缺「结构关系一律用图」判据（防回退成文字堆）"
+grep -q 'erDiagram' skills/brainstorming/diagram-driven-design.md || fail "diagram-driven-design: 缺 erDiagram 示例（§7 数据设计的实体关系图）"
 grep -q '覆盖正常路径 + 异常分支' skills/brainstorming/diagram-driven-design.md && fail "diagram-driven-design: flowchart 仍要求覆盖异常分支（失败分支归失败矩阵，三张图各画一遍即重复）"
 #    稳定编号与待澄清（2026-12-16，对照 spec-kit / Kiro / OpenSpec）：需求没有可枚举单位时，
 #    计划自审的「spec 覆盖」无法逐条执行；章节锚点随改名失效，编号才是稳定引用面。
