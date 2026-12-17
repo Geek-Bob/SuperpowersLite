@@ -21,7 +21,7 @@ spec 涵盖多个独立版本/板块时，应退回 brainstorming 拆分为版�
 
 ## 文件结构
 
-定义任务之前，先规划哪些文件会被创建或修改、每个文件的职责；规划结果写进各任务：新建的契约 / 模块文件列在 `产出（Produces）`，要修改的既有文件与测试文件在任务描述里点名；不另设头部总表与独立文件清单。
+定义任务之前，先规划哪些文件会被创建或修改、每个文件的职责；规划结果写进各任务：新建的契约 / 模块文件按「路径 — 导出符号与签名」列在 `产出（Produces）`，要修改的既有文件与测试文件在任务描述里点名；不另设头部总表与独立文件清单。
 
 - 一起变更的文件放在一起；按职责拆分，不按技术层拆分
 - 已有代码库中遵循既有模式，不单方面重构；但正被修改的文件已臃肿时，在计划中包含拆分
@@ -83,28 +83,19 @@ spec 涵盖多个独立版本/板块时，应退回 brainstorming 拆分为版�
 ````markdown
 ### Task N: [组件名称] — [一句话交付什么]
 
-**规格索引：** `R<n>` / `D<n>` / `G<n>` + `docs/superpowers/specs/<名称>-spec.md#<标题锚点>` — spec-reviewer 对照原始规格验证
+**规格索引：** `R<n>`、`D<n>`、`G<n>` — [spec §x](docs/superpowers/specs/<名称>-spec.md#<标题锚点>)
 
-**设计索引：** `docs/superpowers/designs/<名称>-design.md#<标题锚点>`（design §x）— 实现依据（架构 / 契约 / 数据）
-
-> **编号是引用面，锚点是定位辅助。** spec 文档的需求 `R<n>`、裁决 `D<n>`、验收 `G<n>` 编号稳定，章节名可改——先按编号定位，锚点失效不阻塞。锚点仍须精确到章节，不是整个文件：`### Agent 管理` → `#agent-管理`；`## 核心功能` → `#核心功能`；`### listAgents()` → `#listagents`。错误示例：`spec.md`、`spec.md#`、`spec.md#<章节>`。规格索引随派发只传给 spec-reviewer，不给实现者；设计索引是实现依据，实现者按需 Read。
+**设计索引：** [design §x](docs/superpowers/designs/<名称>-design.md#<标题锚点>)
 
 **任务描述：**
-[模块职责、输入/输出、关键行为、约束条件；要修改的既有文件与测试文件在这里点名。让子代理理解它要构建什么]
-
-**不做：** [本任务明确不碰的范围——与相邻任务的边界。没有边界可省]
+[模块职责、输入/输出、关键行为、约束条件；要修改的既有文件与测试文件在这里点名。相邻任务边界不清时，句末一句「不碰：…」]
 
 **产出（Produces）：**
-- 文件：`src/services/conversation.ts` — 下游会 Read 的契约文件（测试文件不进 Produces）
-- 模块：`ConversationService` — `createConversation(input: CreateInput): Promise<string>`、`listConversations(): Promise<Conversation[]>`
-- 类型：`CreateInput`（如有新定义）— 本任务新定义的类型或接口
+- `src/services/conversation.ts` — `ConversationService`：`createConversation(input: CreateInput): Promise<string>`、`listConversations(): Promise<Conversation[]>`
+- `src/types/conversation.ts` — `CreateInput`（字段：…）
 
 **消费（Consumes）：**
-- Task 0：`Result<T>`、`UserId` (@`src/types/domain.ts`) — Domain 类型（契约定义）
-- Task 0：`IUserRepository` (@`src/repos/user.ts`) — 接口签名（注入使用）
-
-> **Produces/Consumes 用于自动构建依赖图和计算执行分层。** 每个 Consumes 引用必须是精确的 Task 编号，引用不存在的 Task → 计划不合法。
-> **`(@路径)` 是给下游子代理的指路牌：** 消费该契约时直接 Read 该文件，不必全库 `Grep` 找定义。路径取自该 Task 的 `Produces`（文件），同一文件的多个接口可合并一行。
+- Task 0：`Result<T>`、`UserId` @ `src/types/domain.ts`
 
 **验收标准：**
 - [ ] `createConversation()` 插入记录并返回 id
@@ -112,15 +103,20 @@ spec 涵盖多个独立版本/板块时，应退回 brainstorming 拆分为版�
 - [ ] 空 title 抛 `ValidationError`，不写库
 ````
 
+> **编号是引用面，锚点是定位辅助。** spec 文档的需求 `R<n>`、裁决 `D<n>`、验收 `G<n>` 编号稳定，章节名可改——先按编号定位，锚点失效不阻塞。锚点仍须精确到章节，不是整个文件：`### Agent 管理` → `#agent-管理`；`## 核心功能` → `#核心功能`；`### listAgents()` → `#listagents`。错误示例：`spec.md`、`spec.md#`、`spec.md#<章节>`。规格索引随派发只传给 spec-reviewer，不给实现者；设计索引是实现依据，实现者按需 Read。
+
+> **产出（Produces）每行一个文件，写路径 + 导出的符号与签名**（测试文件不进产出；要修改的既有文件若也构成下游契约，同样列出）。**消费（Consumes）用于自动构建依赖图和计算执行分层**：每个引用必须是精确的 Task 编号，引用不存在的 Task → 计划不合法。`@路径` 是给下游子代理的指路牌——消费该契约时直接 Read 该文件，不必全库 `Grep` 找定义；路径取自上游任务的产出，同一文件的多个接口可合并一行。
+
 > **验收标准**用 `- [ ]` checkbox，写**交付物状态**——可外部验证的结果，不含命令。spec-reviewer 对照它验证，控制器按它标记完成。任务内部的实现路径（先写哪个测试、怎么拆函数）不写进计划——那是实现者走 TDD 技能的事。
 
 ## 任务的合格形态
 
 每个任务必须是这个形状——**缺任何一项即计划失败**：
 
-- **任务描述**：具体、非空。不是「添加适当的错误处理」/「添加校验」/「处理边界情况」这类无标准语句，不是「TBD / TODO / 稍后实现 / 补充细节」，不是只有一句话；要修改的既有文件与测试文件在此点名
+- **任务描述**：具体、非空。不是「添加适当的错误处理」/「添加校验」/「处理边界情况」这类无标准语句，不是「TBD / TODO / 稍后实现 / 补充细节」，不是只有一句话；要修改的既有文件与测试文件在此点名；相邻任务边界不清时句末一句「不碰：…」
+- **不重抄**：任务描述与产出不复述 spec / design 已完整定义的字段表、文案表或算法——用索引指过去；产出只列路径与导出的符号/签名
 - **验收标准**：`- [ ]` checkbox 逐条可验证，spec-reviewer 对照它验证
-- **Produces** 非空；**Consumes** 引用存在的 Task 编号且附 `(@路径)`——路径缺失会让下游子代理退化为全库 `Grep` 找定义；引用的类型、函数、方法都在某个任务中定义
+- **产出**每行一个文件（`路径 — 导出符号与签名`）且非空；**消费**引用存在的 Task 编号且附 `(@路径)`——路径缺失会让下游子代理退化为全库 `Grep` 找定义；引用的类型、函数、方法都在某个任务中定义
 - **规格索引**：spec 的编号（`R<n>` / `D<n>` / `G<n>`）+ 精确章节锚点，不是占位符也不是整文件
 - **设计索引**：design 的精确章节锚点（实现依据），不是占位符也不是整文件
 
@@ -134,8 +130,8 @@ spec 涵盖多个独立版本/板块时，应退回 brainstorming 拆分为版�
 
 层数由依赖关系自然涌现，不预设 3 层或 5 层。两条建边规则：
 
-- Task B 的 Consumes 引用 Task A 的 Produces 中的模块/类型 → 边 A → B
-- Task A 与 Task B 的 Produces.文件 有交集 → 后声明的依赖先声明的
+- Task B 的 Consumes 引用 Task A 的产出中列出的模块/类型 → 边 A → B
+- Task A 与 Task B 的产出文件路径有交集 → 后声明的依赖先声明的
 
 **不变量（机械可验，写完自查）：** 契约任务（定义共享类型/接口）永远 Layer 0；同层任务修改的文件无交集且 Consumes 无相互引用；依赖图无环——有环即计划不合法，修复后重新分层。
 
@@ -164,7 +160,7 @@ spec 涵盖多个独立版本/板块时，应退回 brainstorming 拆分为版�
 | 类型一致性 | 后续任务用的类型、方法签名、属性名与前面任务定义的一致吗？Task 3 叫 `clearLayers()`、Task 7 叫 `clearFullLayers()` 就是 bug |
 | Review Focus | spec / design 暗示的每类输入 / 失效模式，有任务的测试覆盖它吗？最易咬人的进 Review Focus，每条在归属任务补测试。**空节意味着检查过没找到，不是跳过** |
 | 篇幅比例 | 计划长度对比 spec / design：几倍于 spec 就是程序转录而非计划。代码块占大头时，把函数体换成签名，再确认任务仍无歧义。有没有写**模型自己会做对**的内容（TDD 流程、常规 API 用法、复述 spec / design）？移除 |
-| **机械核对** | 每个 Consumes 引用的 Task 编号存在；同层任务修改的文件无交集（取各任务 `Produces` 文件 + 任务描述点名的文件）；依赖图无环。三项都机械可验，自己 grep / 对照跑一遍，不靠判断 |
+| **机械核对** | 每个 Consumes 引用的 Task 编号存在；同层任务修改的文件无交集（取各任务产出列出的文件 + 任务描述点名的文件）；依赖图无环。三项都机械可验，自己 grep / 对照跑一遍，不靠判断 |
 
 **就地修复所有问题。无需重新审阅——修完继续。**
 
