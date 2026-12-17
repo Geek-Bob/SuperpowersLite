@@ -90,6 +90,9 @@ grep -q '覆盖正常路径 + 异常分支' skills/brainstorming/diagram-driven-
 grep -q '稳定编号' skills/brainstorming/SKILL.md || fail "brainstorming: 稳定编号规则缺失（R/D/G 编号是设计与计划之间的引用面）"
 grep -q '待澄清' skills/brainstorming/SKILL.md || fail "brainstorming: 待澄清标记缺失（自审「修掉占位符」与「把问题带给用户」会互相矛盾）"
 grep -q '编号是引用面' skills/writing-plans/SKILL.md || fail "writing-plans: 设计文档索引未以编号为引用面（章节名可改，锚点会失效）"
+#    外部通读（2026-12-17）：连续几轮实测作者自审抓不到自己的违规——规则都在，文档照样违反。
+#    换读者才治执行；这一步被当成「多余流程」删掉，就退回加规则的老路。
+grep -q '外部通读' skills/brainstorming/SKILL.md || fail "brainstorming: 外部通读步骤缺失（fresh 子代理不带讨论上下文通读，是治「规则在但没执行」的手段）"
 #    计划内容判据（2026-12-10）：与设计文档同形，避免犯同样的错。
 #    第二条防瘦身误删分层机制——契约任务永远 Layer 0 是分层并行的前提。
 grep -q '模型猜不到' skills/writing-plans/SKILL.md || fail "writing-plans: 计划内容判据缺失（只写模型猜不到或猜错代价高的东西）"
