@@ -35,13 +35,13 @@ Gemini CLI 通过 `invoke_agent` 工具派发子代理，该工具接受 `agent_
 
 | 技能派发形式 | Gemini CLI 等价形式 |
 |---------------------|----------------------|
-| 引用一个 `*-prompt.md` 模板（implementer、task-reviewer、code-reviewer 等） | 填充该模板，然后用 `invoke_agent` 传入 `agent_name: "generalist"` 和填充后的提示 |
+| 引用一个 `*-prompt.md` 模板（implementer、spec-reviewer、code-reviewer 等） | 填充该模板，然后用 `invoke_agent` 传入 `agent_name: "generalist"` 和填充后的提示 |
 | 引用 `superpowers:requesting-code-review` 的 `./code-reviewer.md` | 用 `invoke_agent` 传入 `agent_name: "generalist"` 和填充后的审查模板 |
 | 内联提示（未引用模板） | 用 `invoke_agent` 传入 `agent_name: "generalist"` 和你的内联提示 |
 
 ### 提示填充
 
-技能提供的提示模板包含诸如 `{WHAT_WAS_IMPLEMENTED}` 或 `[FULL TEXT of task]` 的占位符。在把完整提示传给 `invoke_agent` 之前填充所有占位符。提示模板本身包含代理的角色、审查标准和预期输出格式——子代理会遵循它。
+技能提供的提示模板包含诸如 `{DESCRIPTION}`、`{PLAN_OR_REQUIREMENTS}`、`{BASE_SHA}`、`{HEAD_SHA}` 的占位符；implementer 与 spec-reviewer 模板则用指针窗口（计划文件路径 + `offset` / `limit` + SHA），禁止把任务正文或全量 diff 贴进提示。在把完整提示传给 `invoke_agent` 之前填充所有占位符，并保持指针窗口形式。提示模板本身包含代理的角色、审查标准和预期输出格式——子代理会遵循它。
 
 ### 并行派发
 

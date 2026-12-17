@@ -15,6 +15,7 @@ description: 在完成任务、实现主要功能或合并之前使用，验证�
 - 在 subagent-driven-development 中**所有任务完成后、与 spec-review 同轮派发**（整体审查门控的质量侧）。**不以 spec-review 通过为前提**——判据是交付物含可执行代码
 - 在完成主要功能后
 - 在合并到 main 之前
+- **纯文档 / 技能交付物**（无可执行代码）跳过 code-review——SDD / EP / Bounded 同一判据
 
 **可选但有价值：**
 - 卡住时（新的视角）
@@ -31,7 +32,7 @@ HEAD_SHA=$(git rev-parse HEAD)
 
 **2. 派发代码审查子代理：**
 
-使用 Task 工具，类型为 `general-purpose`，填写 `code-reviewer.md` 中的模板
+使用 Task 工具，类型为 `general-purpose`，按 `code-reviewer.md` 模板填写；整体 code-review 显式指定最强模型（不留给会话模型默认）。
 
 **占位符：**
 - `{DESCRIPTION}` — 你构建内容的简要摘要
@@ -40,7 +41,9 @@ HEAD_SHA=$(git rev-parse HEAD)
 - `{HEAD_SHA}` — 结束 commit
 
 **3. 根据反馈行动：**
-- **ONE fix**：全部 finding（含 spec-review 侧）打包给同一个新实现者，一次修完——逐条单独派 = N 倍启动成本，同文件 finding 还互相覆盖
+- **ONE fix**——一次修完全部 finding：
+  - SDD：全部 finding（含 spec-review 侧）打包给同一个新实现者，一次修完——逐条单独派 = N 倍启动成本，同文件 finding 还互相覆盖
+  - 内联 / Bounded：本会话自己一次修完全部 finding，按 `superpowers:receiving-code-review` 处理反馈（先验证再改，不盲从）
 - 修完**逐条核对处置**（已修 / 判不成立 / 延后），不重跑审查
 - 次要问题先按「用户实际拿到什么」重判：够格的升进修复，其余显式延后并告知用户
 - 如果审查员错了，据理反驳（附理由）；推翻已采纳裁决的写进「结论冲突」交用户，不自动改反

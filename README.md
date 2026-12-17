@@ -71,6 +71,7 @@ flowchart TD
     G1 -->|"任务少、计划够细"| NAT["本会话亲自实现<br/>（最省）"]
     SDD --> GATE{"审查"}
     NAT --> GATE
+    BD -->|"含可执行代码"| GATE
     GATE --> FIN["收尾"]
 ```
 
@@ -141,8 +142,8 @@ flowchart TD
 | 项 | 数字 |
 |---|---|
 | 技能数 | **13**（官方 15） |
-| 最大技能文件 | **14,764 bytes**——Lite 红线 16 KB（16,000 bytes）；Claude Code 压缩后重附技能截断在 20,000，红线留 20% 余量 |
-| Architectural 全程要你回几次 | **4–5 次**（spec / design / 计划各一次批准；复杂新产品加一次蓝图批准与走法选择。Lite 旧版逐章节批准时是 8–10 次。**这是 Lite 自身前后对比**——官方 v7.0.2 也是一次批准覆盖设计，不构成对官方的差异） |
+| 最大技能文件 | **14,947 bytes**——Lite 红线 16 KB（16,000 bytes）；Claude Code 压缩后重附技能截断在 20,000，红线留 20% 余量 |
+| Architectural 全程要你回几次 | **5–6 次**（无蓝图：走法选择、spec 批准、方案选择、design 批准、计划批准 + 执行方式选择；需要蓝图再加一次蓝图批准；只有一条合理路径时方案选择可省。Lite 旧版逐章节批准时是 8–10 次。**这是 Lite 自身前后对比**——官方 v7.0.2 也是一次批准覆盖设计，不构成对官方的差异） |
 | 辅助脚本 | **0**——上下文阻断靠规则（指针化派发 + 子代理自己跑 git diff） |
 
 **改了这个仓库？** 技能仓库无构建、无运行时代码，也不设自动化测试（这里没有 `npm test`）。任何改动后人工复核受影响的规则与引用。
@@ -184,7 +185,9 @@ rm -rf "$SP/$VER/skills/writing-skills" \
        "$SP/$VER/skills/diagnosing-superpowers" \
        "$SP/$VER/skills/brainstorming/scripts" \
        "$SP/$VER/skills/brainstorming/visual-companion.md" \
+       "$SP/$VER/skills/brainstorming/builder-check-prompt.md" \
        "$SP/$VER/skills/subagent-driven-development/scripts" \
+       "$SP/$VER/skills/subagent-driven-development/references" \
        "$SP/$VER/skills/subagent-driven-development/task-reviewer-prompt.md" \
        "$SP/$VER/skills/subagent-driven-development/re-review-prompt.md" \
        "$SP/$VER/skills/executing-plans/scripts" \
@@ -201,6 +204,8 @@ grep -q "Spike" "$SP/$VER/skills/using-superpowers/SKILL.md" \
   && ls "$SP/$VER/skills/executing-plans/SKILL.md" \
   && [ ! -e "$SP/$VER/skills/writing-skills" ] \
   && [ ! -e "$SP/$VER/skills/brainstorming/scripts" ] \
+  && [ ! -e "$SP/$VER/skills/brainstorming/builder-check-prompt.md" ] \
+  && [ ! -e "$SP/$VER/skills/subagent-driven-development/references" ] \
   && echo "安装校验通过"
 ```
 
@@ -216,10 +221,10 @@ grep -q "Spike" "$SP/$VER/skills/using-superpowers/SKILL.md" \
 | 机制 | 官方走到 | 说明 |
 |------|---------|------|
 | 计划记录决策而非代码转录 | v6.4.2 | Lite fork 时自研。**Lite 更严**——官方步骤仍允许签名 + 算法 body，Lite 任务不写步骤：契约签名在 Produces，验收标准写交付物状态 |
-| Interfaces / Produces / Consumes 块 | v7.0.2 已有 | 双方都有。Lite 用它自动分层；官方有块但禁并行 |
-| 三路径工作量分类 | v7.0.0 | Lite fork 前自研，官方晚半年走到同一处 |
+| Interfaces / Produces / Consumes 块 | v6.0.0 | 双方都有。Lite 用它自动分层；官方有块但禁并行 |
+| 三路径工作量分类 | v6.3.0 | Lite fork 前自研，官方后来独立走到同一处 |
 | 文档自审一轮 + 删两个孤儿审查模板 | v6.4.2 / v7.0.0 | 同向。Lite 2026-09-30 独立走到，两个模板都已删 |
-| Proportion 自审 · 任务判据「恰好一个合理实现」 | v7.0.2 | **Lite 反向采纳官方**（2026-12-07）——跟踪是双向的 |
+| Proportion 自审 · 任务判据「恰好一个合理实现」 | v6.4.2 | **Lite 反向采纳官方**（2026-12-07）——跟踪是双向的 |
 
 </details>
 

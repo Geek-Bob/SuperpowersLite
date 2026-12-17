@@ -39,7 +39,7 @@ Task 工具 (general-purpose):
     ## 输入
 
     **SPEC（spec 文档）：** [SPEC 文件路径]
-    **Design 文档：** [DESIGN 文件路径]（架构与接口契约参考；计划头部有 Design 时填）
+    **Design 文档：** [DESIGN 文件路径]（架构与接口契约参考）
     **Plan 文档：** [PLAN 文件路径] —— 自行 Read 该文件，取其「执行分层」表 + 每任务描述（含边界声明）+ Produces/Consumes + 验收标准
 
     **BASE SHA：** [派发前记录的 BASE SHA]（**不是 `HEAD~1`**）

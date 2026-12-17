@@ -14,7 +14,7 @@ Superpowers Lite 是官方 [Superpowers](https://github.com/obra/superpowers) �
 
 ## 硬约束
 
-1. **产出物语言（分层）**：**测试夹具**（test-*.md 等）与**对照层**（相对官方 diff≤60、下次同步可直接套 patch 的文件）一律英文，保住逐字对照性；**改造层**（diff≥84，已是翻译交织/重写）用简体中文。技术术语保留英文（TDD、DAG、Produces/Consumes、checkbox）。**英文清单（权威源，无自动化检测，发版前人工核对）**：`verification-before-completion` / `receiving-code-review` / `systematic-debugging` / `dispatching-parallel-agents` / `using-git-worktrees` / `finishing-a-development-branch` 六个 `SKILL.md`，以及 `tests/systematic-debugging/pressure-scenarios/test-*.md`；README 双语。
+1. **产出物语言（分层）**：**测试夹具**（test-*.md 等）与**对照层**（6 个英文清单文件，相对官方 diff 0–22、下次同步可直接套 patch）一律英文，保住逐字对照性；**改造层**（其余 7 个，diff≥82，已是翻译交织/重写）用简体中文。技术术语保留英文（TDD、DAG、Produces/Consumes、checkbox）。**英文清单（权威源，无自动化检测，发版前人工核对）**：`verification-before-completion` / `receiving-code-review` / `systematic-debugging` / `dispatching-parallel-agents` / `using-git-worktrees` / `finishing-a-development-branch` 六个 `SKILL.md`，以及 `tests/systematic-debugging/pressure-scenarios/test-*.md`；README 双语。
 2. **单一真相源**：工作流行为只在技能文件里改；本文件与 README 只做指针、不复述规则——多副本必然漂移（v6.4.1-l2 发版曾漏同步本文件，即为此故）。
 3. **裁决记录**：对官方上游的每项采纳/拒绝都记入 `UPSTREAM.md`，原因比结论重要，否则下次同步会重复争论同一个问题。**只记与官方差异相关的裁决**——自身优化的裁决与过程细节不记（在 git 历史里），台账膨胀即上下文污染。
 

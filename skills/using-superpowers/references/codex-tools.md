@@ -10,8 +10,8 @@ multi_agent = true
 此配置启用 `dispatching-parallel-agents` 和 `subagent-driven-development` 等技能所使用的多代理工具。你获得哪些工具取决于你的模型预设所选的多代理版本（当前预设运行 V2；较旧的运行 V1）。当它们不一致时，以你的实际工具列表为准，而非任何表格——包括本表。
 
 - **派发（Spawning）：** 用 `spawn_agent {fork_turns: "none"}` 给子代理一个干净的上下文；默认的 `"all"` 会把你的完整 transcript 复制进子代理。在 Codex 0.145+ 上，`~/.codex/agents/` 下的角色文件通过 `agent_type` 附着到隔离 fork。全历史 fork 接受 `model` 和 `reasoning_effort` 覆盖（在那里只有 `agent_type` 被拒绝）——隔离 fork 是 SDD 出于上下文卫生（context hygiene）考虑的默认选择，而非因为覆盖需要它们。
-- **修复轮次（Fix rounds）：** 用 `followup_task` 恢复实现者——它投递你的消息、触发一轮对话，并透明地重新加载被 harness 驱逐的子代理。绝不要基于"派发出去的代理无法再次收到消息"这一臆断而重新派发一个全新的实现者；在 V2 上它始终可以再次收到消息。
-- **生命周期（Lifecycle）：** V2 没有 `close_agent`。完成的子代理在需要槽位时被自动驱逐；不关闭它们不产生任何开销。只有 V1 会话才有 `close_agent`——在那里，审查者返回审查结果时关闭它，每个实现者在其任务的审查通过后关闭。
+- **修复轮次（Fix rounds）：** Lite 的 SDD 把失败任务与整体审查的 ONE fix 都派给**新实现者**（全部 finding 打包一次修完）；修复轮次用 `spawn_agent {fork_turns: "none"}` 起新实现者，不用 `followup_task` 恢复旧实现者。`followup_task` 只用于给现有子代理补充信息（例如回答 NEEDS_CONTEXT）。
+- **生命周期（Lifecycle）：** V2 没有 `close_agent`。完成的子代理在需要槽位时被自动驱逐；不关闭它们不产生任何开销。只有 V1 会话才有 `close_agent`——在那里，审查者返回审查结果时关闭它（Lite 没有每任务审查员，不需要按任务审查关闭实现者）。
 - **模型名称（Model names）：** 绝不要把技能、表格或旧会话中的模型名称直接复制进 `spawn_agent`，除非已对照你当前的 spawn 允许列表核查过——V2 只接受支持 V2 的预设，对其余的会硬报错。
 
 ## 等待子代理
@@ -47,7 +47,7 @@ BRANCH=$(git branch --show-current)
 - `GIT_DIR != GIT_COMMON` → 已在链接的工作树中（跳过创建）
 - `BRANCH` 为空 → 分离 HEAD（无法从沙箱进行分支/推送/PR）
 
-请参见 `using-git-worktrees` 的第 0 步和 `finishing-a-development-branch` 的第 1 步，了解每个技能如何使用这些信号。
+请参见 `using-git-worktrees` 的第 0 步和 `finishing-a-development-branch` 的第 2 步，了解每个技能如何使用这些信号。
 
 ## Codex 应用完成操作
 

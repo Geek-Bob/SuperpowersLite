@@ -44,14 +44,14 @@ description: 派子代理逐任务执行实施计划（任务基本独立）时�
 
 **行号现场解析，不硬编码：** `grep -n "^### Task [0-9]" <计划文件>` 列出全部任务标题行，以本任务那一行为起点、下一个 `### Task` 行为终点（N 处填实际编号——`^### Task 1:` 不会误匹配 `### Task 10:`）。计划含代码围栏时先确认命中行不在围栏内——任务正文出现 `### Task N:` 字样（示例代码、模板片段）时裸 grep 算出错误窗口，实现者照错窗口干活，**静默错任务**。
 
-**进度只翻 checkbox（`- [ ]` → `- [x]`），不增删行**——任何增删都让后续任务的 offset 失效。由此，现场改计划触发「在飞保护」：同层还有任务没返回时推迟到层结束；等不及（阻塞的就是本层），改完立即按新行号重派受影响任务。
+**进度只翻 checkbox（`- [ ]` → `- [x]`），任务窗口正文不增删行**——任何增删都让后续任务的 offset 失效。例外只有 `## Rulings` 区追加裁决行与下列「在飞保护」下的现场改计划。现场改计划触发「在飞保护」：同层还有任务没返回时推迟到层结束；等不及（阻塞的就是本层），改完立即按新行号重派受影响任务。
 
-**模型分档**（派发 prompt 的模型字段永远显式——不写就必须使用能胜任该复杂度的**最弱可用模型**）：
+**模型分档**（派发 prompt 的模型字段永远显式——不写就继承你当前会话的模型，分档被静默击穿）：
 
 - 机械任务（1-2 文件、清晰规格；改文档措辞、翻 checkbox、按清单核对）→ 廉价（haiku）
 - 集成任务（多文件跨模块）→ 标准模型（sonnet）
 - 设计/架构、整体 code-review → 最强模型（opus）
-- 小型修复、局部 re-review （审查类的例外）→ 廉价- 标准
+- 小型修复 diff 的第二轮局部审查（仅审修复 diff 新引入缺陷）→ 标准模型（中档地板，不得廉价）
 
 **中档地板**：审查员与「从散文描述实现」的实现者不得降到廉价模型——前者产出是判断，后者要从验收契约反推实现；最便宜的模型常跑 2–3 倍轮次，按期望总成本（单价 × 轮次）选，不按单价。派发保持前缀稳定（固定内容在前、任务变化内容在后），命中 Prompt Caching 的输入按 10% 计费。
 
@@ -86,7 +86,7 @@ description: 派子代理逐任务执行实施计划（任务基本独立）时�
 
 **分流**：`spec-review`（需求覆盖度 / 任务间一致性 / 范围蔓延 / 需求曲解）**永远跑**；`code-review`（架构 / 文件职责 / 可测试性 / 结构合规 / 测试质量 / 安全 / 性能）**仅当交付物含可执行代码时跑、只审代码部分**。判据是交付物内容，不是任务标签：纯文档 / 技能任务跳过 code-review；夹带内嵌 bash / node / python 片段的，只审那些片段（错误处理 / 类型安全 / 安全隐患），文档部分归 spec-review。**spec-review 看"做了什么"，code-review 看"做得怎样"。**
 
-1. **完整审查只跑这一轮**：派 spec-reviewer 子代理（新子代理），模板 `./spec-reviewer-prompt.md`（SPEC 路径 + Plan 路径 + BASE SHA，自跑 git diff）；交付物含可执行代码时**同轮**调 `Skill("superpowers:requesting-code-review")` 派整体 code-reviewer，看全量 diff（BASE..HEAD）。**code-review 不以 spec-review 通过为前提。** 两份 finding 汇成一张清单。
+1. **完整审查只跑这一轮**：派 spec-reviewer 子代理（新子代理），模板 `./spec-reviewer-prompt.md`（SPEC 路径 + Design 路径 + Plan 路径 + BASE SHA + HEAD SHA，自跑 git diff）；交付物含可执行代码时**同轮**调 `Skill("superpowers:requesting-code-review")` 派整体 code-reviewer，看全量 diff（BASE..HEAD）。**code-review 不以 spec-review 通过为前提。** 两份 finding 汇成一张清单。
 2. **ONE fix**：全部 finding 打包给**同一个**新实现者，一次派一个（N 个 finding 单独派 = N 倍启动成本 + N 份全量代码重复加载，同文件 finding 还互相覆盖），附整体审查报告 + 指派「修复 Task X 的 Y 问题」+ 原始任务描述。修复者按 `superpowers:receiving-code-review` 处理反馈——先验证再改，不盲从。**派发前记 `FIX_BASE`**（修复前的 HEAD）——核对与第二轮都只看这个窗口。
 3. **逐条核对，不重审**：自取 `FIX_BASE..HEAD` 的 **scoped diff**（不是全量 diff），对每条 finding 给出处置——**已修**（附 `file:line`）/ **判不成立**（记 Ruling）/ **延后**（进最终报告）。核对不产生新 finding。
 4. **核对通过 →** `superpowers:finishing-a-development-branch`。门控通过后不追加任务。

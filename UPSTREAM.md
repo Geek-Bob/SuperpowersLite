@@ -49,7 +49,7 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | **计划 `Spec:` 指针**（writing-plans） | 6.3.0 | 计划冲突对着设计裁决，不靠猜 |
 | **小任务合并派发 / 禁嵌套派发**（SDD） | 6.3.0 | 每次派发固定开销数十 k；嵌套 = 重复审查席位 + 上下文指数爆炸 |
 | **计划文件 Rulings 区**（SDD / writing-plans） | 6.3.0 | 冲突记 Ruling 继续，不一律上呈 |
-| **审查-修复收敛**（SDD / EP / 两审查员模板） | — | 一轮审查 + 逐条核对 + 冲突上呈（上限 2）；修完重审无终点，多轮结论漂移 |
+| **审查-修复收敛**（SDD / EP / 两审查员模板） | — | SDD 上限 2 轮（第二轮仅审修复 diff 新引入缺陷）／EP 一次修完不重审（1 轮）；冲突上呈；修完重审无终点，多轮结论漂移 |
 | **设计文档自审合并为一次**（brainstorming） | — | 两场审计维度重叠，第二场纯付 token；一次跑完、就地修复 |
 | **Global Constraints 逐字块 / Review Focus**（writing-plans） | 6.0.0–6.4.1 | 精确值集中照抄不推断；最易咬人的失效模式由归属任务测试钉住 |
 | **每任务 Interfaces（Consumes/Produces，Lite 升级为 DAG 分层）**（writing-plans） | 6.0.0 | 契约先定，分层并行前提 |
@@ -86,9 +86,9 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | **其他平台**（Kimi/Pi/Antigravity/Devin/Hermes/Grok/OpenCode/Muse/Qwen） | 6.0.0–6.4.1 | Lite 只支持 Codex/Copilot/Gemini / 少数平台不可用 |
 | **`spec-document-reviewer-prompt.md`** | — | 用户裁决删除；两边都是孤儿，设计审计是自审+固定输出形状 / 无 |
 | **pre-flight 预检** | 6.0.0 | 上移至 writing-plans DAG，分层时已解析依赖 / 无 |
-| **SDD 拆 7 个 `references/`** | 7.0.1 | 瘦身已达标：2026-12-17 最大 SDD 14,764 / writing-plans 13,423 / brainstorming 11,144 bytes <16 KB，少 7 维护面 / 无 |
+| **SDD 拆 7 个 `references/`** | 7.0.1 | 瘦身已达标：2026-12-17 最大 SDD 14,947 / writing-plans 14,016 / brainstorming 11,315 bytes <16 KB，少 7 维护面 / 无 |
 | **每任务五轮 fix loop** | 7.0.1–7.0.2 | Lite 无任务级审查；整体审查一轮+核对+上呈。官方 18 轮修复即循环失控 / 无 |
-| **删 `CLAUDE.md`（改读 AGENTS.md）** | 6.4.2 | Lite 没有 AGENTS.md，理由不适用；CLAUDE.md 是 28 行指引 / 无 |
+| **删 `CLAUDE.md`（改读 AGENTS.md）** | 6.4.2 | Lite 没有 AGENTS.md，理由不适用；CLAUDE.md 是 30 行指引 / 无 |
 | **`plan-document-reviewer-prompt.md`** | 6.4.2 | 官方删除；Lite 曾接回，2026-12-07 撤回并删除 / 无 |
 
 ### 已独立同构（双方各自走到同一设计，无需动作）
@@ -98,11 +98,10 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | 三路径分类 | 官方 6.3.0 加入时 Lite 已有（fork 前自研） |
 | 计划文件 `## Rulings` 承接 ledger | 计划受 git 跟踪，优于官方会被 `git clean -fdx` 毁掉的 scratch |
 | diff 走文件 / 子代理自跑 | 指针化 + 自跑 diff，同构更简 |
-| 三档工作量分类 | 官方 v7.0.0 = Lite Spike / Bounded / Architectural |
 | 计划记录决策而非代码转录 | 官方 v6.4.2 = Lite 核心差异；Lite 更严：签名在 Produces、验收标准写交付物状态 |
 | 审计一轮、修完继续 | 官方 v6.4.2 fix inline + v7.0.0 builder check 一轮 = Lite 收敛哲学 |
 | 未闭合代码围栏防护 | 官方 v7.0.2 修围栏；Lite 零脚本用规则覆盖（含围栏时先确认命中行不在围栏内） |
-| 技能抗压缩 | 官方 v7.0.1 拆 references/ + 20,000 bytes 测试；Lite 瘦身达标（最大 SDD 14,764 bytes <16 KB） |
+| 技能抗压缩 | 官方 v7.0.1 拆 references/ + 20,000 bytes 测试；Lite 瘦身达标（最大 SDD 14,947 bytes <16 KB） |
 
 ## 同步方法与流程
 
@@ -118,7 +117,7 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 
 | 项 | 说明 |
 |---|---|
-| **Spike 的 HARD-GATE** | `brainstorming/SKILL.md`。Spike 产出是答案、不写文档、定义是「糙一点没关系」，却仍要先批准试探方案。**仍待实测** |
+| **Spike 的 HARD-GATE** | `using-superpowers/SKILL.md`（三路径门控）。Spike 产出是答案、不写文档、定义是「糙一点没关系」，却仍要先批准试探方案。**仍待实测** |
 | **末尾 fresh 子代理整体审查** | SDD / EP 末尾派 fresh 子代理整体审查 vs 主循环内自审。官方 v7.0.2 同设计且更重。**用户裁决：不测就不动**——核心机制，靠推理改它风险最大 |
 
 **实测方法：** 停用该机制，拿熟悉的真实任务跑 A/B，资料与完成要求照常给、测试验收照常做，比**结果质量 / 返工次数 / 用户投入精力**。**不用子代理模拟代替真实任务**。
@@ -140,6 +139,24 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 
 归一化行尾后 diff（官方 **v7.0.2** → Lite）：**对照层 6 个英文 SKILL.md**（清单见 `CLAUDE.md` 硬约束 1，diff 0–22，可直接套官方 patch）；其余 **7 个为改造层**（中文重译落位）。下次同步后更新基线。
 
+**逐技能 diff（2026-12-17 对官方 v7.0.2 重算，`diff | grep -c '^[<>]'`）：**
+
+| 技能 | diff 行 | 分级 | 形态 | 语言 | 同步动作 |
+|---|---:|---|---|---|---|
+| finishing-a-development-branch | 0 | 逐字相同 | 官方原文 | 英 | 直接套 |
+| dispatching-parallel-agents | 9 | 贴近 | 英文 + 验证内嵌结构 | 英 | 小改 |
+| systematic-debugging | 9 | 贴近 | 英文 + 2 处新增 + 删无出处断言 | 英 | 小改 |
+| using-git-worktrees | 15 | 贴近 | 英文 + house form 表 | 英 | 小改 |
+| verification-before-completion | 21 | 贴近 | 英文 + 铁律句 + When To Apply 瘦身 | 英 | 小改 |
+| receiving-code-review | 22 | 贴近 | 英文 + 2 处正向配方 | 英 | 小改 |
+| using-superpowers | 82 | 远 | 翻译交织 | 中 | 重译落位 |
+| requesting-code-review | 141 | 远 | 翻译交织 | 中 | 重译落位 |
+| writing-plans | 250 | 远 | 翻译交织 | 中 | 重译落位 |
+| test-driven-development | 337 | 远 | 翻译交织 | 中 | 重译落位 |
+| brainstorming | 420 | 远 | 翻译交织 | 中 | 重译落位 |
+| executing-plans | 437 | 远 | 全文重写 | 中 | 设计级移植 |
+| subagent-driven-development | 465 | 远 | 设计级重写 | 中 | 设计级移植 |
+
 **对照层 drift 处置（剩余差异全为 Lite 有意保留）：**
 
 | 类 | 位置 | 处置 |
@@ -152,8 +169,8 @@ Lite 的立场：**跟着官方走，只做优化与简化**。每项上游变�
 | 有意保留 | receiving `Response Wording` | 正向配方 vs 官方禁止式——Match the Form 改造 |
 | 有意保留 | worktrees L93 / house form | 精简 1 行注释；表 7 行 vs 官方 5 行 |
 
-**字节数红线：** Claude Code 压缩后重附技能截断在 20,000 字符；Lite 红线 16 KB（16,000 bytes，留 20% 余量）。2026-12-17 实测最大 SDD 14,764 / writing-plans 13,423 / brainstorming 11,144 bytes，**全部低于红线**——拒绝官方「拆 references/」的依据。
+**字节数红线：** Claude Code 压缩后重附技能截断在 20,000 字符；Lite 红线 16 KB（16,000 bytes，留 20% 余量）。2026-12-17 实测最大 SDD 14,947 / writing-plans 14,016 / brainstorming 11,315 bytes，**全部低于红线**——拒绝官方「拆 references/」的依据。
 
-**语言分层裁决（2026-09-28；finishing 2026-09-30 归入）：** 测试夹具与 diff≤60 对照层英文（保住直接套/小改同步）；diff≥84 改造层中文。清单见 `CLAUDE.md` 硬约束 1（权威源）。
+**语言分层裁决（2026-09-28；finishing 2026-09-30 归入）：** 对照层（6 个英文清单文件，diff 0–22）英文（保住直接套/小改同步）；改造层（其余 7 个，diff≥82）中文。清单见 `CLAUDE.md` 硬约束 1（权威源）。
 
-**辅助文件（v7.0.2）：** `code-reviewer.md` diff=285 / `implementer-prompt.md` diff=315 重写级；`writing-good-tests.md` diff=230（Lite 66 行 vs 官方 198）；systematic-debugging 4 附属文件 diff=0，`find-polluter.sh` 仅注释折行 diff=5；Lite 独有文件零冲突；测试夹具一律英文。
+**辅助文件（v7.0.2）：** `code-reviewer.md` diff=292 / `implementer-prompt.md` diff=314 重写级；`writing-good-tests.md` diff=230（Lite 66 行 vs 官方 198）；systematic-debugging 4 附属文件 diff=0，`find-polluter.sh` 仅注释折行 diff=5；Lite 独有文件零冲突；测试夹具一律英文。

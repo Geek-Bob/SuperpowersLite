@@ -91,12 +91,12 @@ grep -n "^### Task [0-9]" <计划文件>      # 列出全部任务标题行；�
 
 **全部任务 checkbox 全 `- [x]` 后**，进入与 SDD 相同的审查门控：
 
-- 需求侧 `spec-review` **必跑**（模板 `../subagent-driven-development/spec-reviewer-prompt.md`）
+- 需求侧 `spec-review` **必跑**（模板 `../subagent-driven-development/spec-reviewer-prompt.md`，输入按模板：SPEC / Design / Plan 路径 + BASE SHA + HEAD SHA）
 - 质量侧 `code-review` **仅当交付物含可执行代码时跑**，且只审代码部分
 
 **code-reviewer 用最强模型；spec-reviewer 按标准档**。内联执行省掉了每任务一份 fresh context，末尾的审查员就是那双眼——模型档位别省，也别用自己读一遍 diff 代替。
 
-**无子代理工具时（Codex / Copilot / Gemini）：** 门控不能派子代理，但**不得因此跳过**。自己按 `../requesting-code-review/code-reviewer.md` 的检查项审一遍（**只读**，不改工作树、不移动 HEAD），并在最终报告写明「**最终审查：自审（无子代理工具）**」——**作者自审弱于全新审查员**，由用户决定是否够格合并。**绝不伪造派发。**
+**无子代理工具时（按你平台的实际工具面判断，不硬编码平台名）：** 门控不能派子代理，但**不得因此跳过**。按上方分流**自审**（**只读**，不改工作树、不移动 HEAD）：需求侧按 `../subagent-driven-development/spec-reviewer-prompt.md` 的四个检查维度对照 SPEC 与 Plan 审一遍；交付物含可执行代码时，再按 `../requesting-code-review/code-reviewer.md` 的检查项审代码部分（纯文档 / 技能跳过）。在最终报告写明「**最终审查：自审（无子代理工具）**」并列出两侧各自的自审范围——**作者自审弱于全新审查员**，由用户决定是否够格合并。**绝不伪造派发。**
 
 BASE 用 `git merge-base origin/main HEAD`。
 

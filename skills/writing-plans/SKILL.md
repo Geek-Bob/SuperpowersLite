@@ -30,7 +30,7 @@ spec 涵盖多个独立版本/板块时，应退回 brainstorming 拆分为版�
 
 **每个任务是一个独立可测试的单元**（子代理 15-30 分钟）：产出可工作、已测试的模块/组件；有清晰的输入/输出和验收标准。
 
-**签名归 Layer 0 契约任务：** 模块接口签名与内部共享类型的字段级定义由 Layer 0 契约任务定义，下游任务经 Produces/Consumes 引用——计划仍先于实现定死契约，分层并行的前提不变。**跨端 Request/Response DTO 例外**：design §4 已用 classDiagram 定义，Layer 0 契约任务按它落成代码、不重画。**契约关系用 classDiagram 表达**（类型 + 字段 + 方法签名 + 依赖关系），语法与示例见 [diagram-driven-design.md](../brainstorming/diagram-driven-design.md) 的 classDiagram 节。
+**签名归 Layer 0 契约任务：** 模块接口签名与内部共享类型的字段级定义由 Layer 0 契约任务定义，下游任务经 Produces/Consumes 引用——计划仍先于实现定死契约，分层并行的前提不变。**跨端 Request/Response DTO 例外**：design §4 已用 classDiagram 定义，Layer 0 契约任务按它落成代码、不重画。**契约关系用 classDiagram 表达**（类型 + 字段 + 方法签名 + 依赖关系）——放在 Layer 0 契约任务的**任务描述**内，语法与示例见 [diagram-driven-design.md](../brainstorming/diagram-driven-design.md) 的 classDiagram 节。
 
 **一个任务的合格判据：实现者能从它写出恰好一个合理实现。** 要求是**无歧义，不是完备**——Produces 给精确签名与所在文件；验收标准给可外部验证的交付物状态（含 spec 钉住的精确值）；引用别的任务走 Consumes。**函数体由实现者写**（只有签名与测试决定不了的算法、或 spec 固定的精确文案才给 body）。**计划比它描述的代码还长，就是把代码写进去了。**
 
@@ -73,7 +73,7 @@ spec 涵盖多个独立版本/板块时，应退回 brainstorming 拆分为版�
 
 - **空区即无裁决：** 无裁决时保留空区，不写「无」——避免误以为需要逐条填写，也污染 diff。
 - **只记裁决：** 一行一条，不写逐任务历史与进度流水账——checkbox 追踪状态，Rulings 只记录裁决。
-- **可变面授权：** SDD 执行时只翻 checkbox 不增删行；executing-plans 执行时每任务章节内追加一行「证据」——两者是计划文件可变面的全部例外。
+- **可变面授权：** 计划文件的可变面仅限四处——① SDD 翻 checkbox（`- [ ]` → `- [x]`，任务窗口正文不增删行）；② SDD / EP 在 `## Rulings` 区追加裁决行；③ executing-plans 在每个任务章节内追加一行「证据」；④ SDD「在飞保护」约束下的现场改计划（见 SDD）。除此之外不改计划文件。
 - **收尾汇总：** 执行完成后，最终报告必须汇总所有 Rulings 供用户复核。
 
 **三节要点：** Global Constraints 只列逐字精确值（选型理由归 design §3），随指针（路径 + `offset`/`limit`）一并传递给子代理；Review Focus 由归属任务的**测试**钉住，不是只让末尾审查员多看几眼。
@@ -83,9 +83,9 @@ spec 涵盖多个独立版本/板块时，应退回 brainstorming 拆分为版�
 ````markdown
 ### Task N: [组件名称] — [一句话交付什么]
 
-**规格索引：** `R<n>`、`D<n>`、`G<n>` — [spec §x](docs/superpowers/specs/<名称>-spec.md#<标题锚点>)
+**规格索引：** `R<n>`、`D<n>`、`G<n>` — [spec §x](docs/superpowers/specs/YYYY-MM-DD-<topic>-spec.md#<标题锚点>)
 
-**设计索引：** [design §x](docs/superpowers/designs/<名称>-design.md#<标题锚点>)
+**设计索引：** [design §x](docs/superpowers/designs/YYYY-MM-DD-<topic>-design.md#<标题锚点>)
 
 **任务描述：**
 [模块职责、输入/输出、关键行为、约束条件；要修改的既有文件与测试文件在这里点名。相邻任务边界不清时，句末一句「不碰：…」]
@@ -103,7 +103,7 @@ spec 涵盖多个独立版本/板块时，应退回 brainstorming 拆分为版�
 - [ ] 空 title 抛 `ValidationError`，不写库
 ````
 
-> **编号是引用面，锚点是定位辅助。** spec 文档的需求 `R<n>`、裁决 `D<n>`、验收 `G<n>` 编号稳定，章节名可改——先按编号定位，锚点失效不阻塞。锚点仍须精确到章节，不是整个文件：`### Agent 管理` → `#agent-管理`；`## 核心功能` → `#核心功能`；`### listAgents()` → `#listagents`。错误示例：`spec.md`、`spec.md#`、`spec.md#<章节>`。规格索引随派发只传给 spec-reviewer，不给实现者；设计索引是实现依据，实现者按需 Read。
+> **编号是引用面，锚点是定位辅助。** spec 文档的需求 `R<n>`、裁决 `D<n>`、验收 `G<n>` 编号稳定，章节名可改——先按编号定位，锚点失效不阻塞。锚点仍须精确到章节，不是整个文件：`### Agent 管理` → `#agent-管理`；`## 核心功能` → `#核心功能`；`### listAgents()` → `#listagents`。错误示例：`spec.md`、`spec.md#`、`spec.md#<章节>`。规格索引供 spec-reviewer 对照验证需求覆盖度；实现者读任务窗口时会看到它，但不作为实现契约引用——实现者依据设计索引与验收标准实现，不自行回读 spec 全文。
 
 > **产出（Produces）每行一个文件，写路径 + 导出的符号与签名**（测试文件不进产出；要修改的既有文件若也构成下游契约，同样列出）。**消费（Consumes）用于自动构建依赖图和计算执行分层**：每个引用必须是精确的 Task 编号，引用不存在的 Task → 计划不合法。`@路径` 是给下游子代理的指路牌——消费该契约时直接 Read 该文件，不必全库 `Grep` 找定义；路径取自上游任务的产出，同一文件的多个接口可合并一行。
 
@@ -119,6 +119,7 @@ spec 涵盖多个独立版本/板块时，应退回 brainstorming 拆分为版�
 - **产出**每行一个文件（`路径 — 导出符号与签名`）且非空；**消费**引用存在的 Task 编号且附 `(@路径)`——路径缺失会让下游子代理退化为全库 `Grep` 找定义；引用的类型、函数、方法都在某个任务中定义
 - **规格索引**：spec 的编号（`R<n>` / `D<n>` / `G<n>`）+ 精确章节锚点，不是占位符也不是整文件
 - **设计索引**：design 的精确章节锚点（实现依据），不是占位符也不是整文件
+- **Layer 0 契约任务**：任务描述内附 classDiagram（类型 + 字段 + 方法签名 + 依赖关系）
 
 **可省略：** 实现代码与具体测试用例——实现者走 TDD 技能自行编写。
 
@@ -157,7 +158,7 @@ spec 涵盖多个独立版本/板块时，应退回 brainstorming 拆分为版�
 |------|------|
 | spec / design 覆盖 | 按编号逐条扫 spec 的 `R<n>` / `D<n>` / `G<n>`，每条都能指到实现它的任务吗？对照 design §1–§5：每个模块、跨端 DTO、数据变更都有任务落位吗（内部共享类型由 Layer 0 契约任务覆盖）？列出缺口 |
 | 任务扫描 | 每个任务让实现者能写出**恰好一个合理实现**，且不多带：决定不了任何事的一行是缺口，签名与测试已决定的函数体是代码转录——两种都修 |
-| 类型一致性 | 后续任务用的类型、方法签名、属性名与前面任务定义的一致吗？Task 3 叫 `clearLayers()`、Task 7 叫 `clearFullLayers()` 就是 bug |
+| 类型一致性 | 后续任务用的类型、方法签名、属性名与前面任务定义的一致吗？Task 3 叫 `clearLayers()`、Task 7 叫 `clearFullLayers()` 就是 bug；Layer 0 契约任务在任务描述内附 classDiagram，图中类型、字段、签名与 Produces/Consumes 一致吗？ |
 | Review Focus | spec / design 暗示的每类输入 / 失效模式，有任务的测试覆盖它吗？最易咬人的进 Review Focus，每条在归属任务补测试。**空节意味着检查过没找到，不是跳过** |
 | 篇幅比例 | 计划长度对比 spec / design：几倍于 spec 就是程序转录而非计划。代码块占大头时，把函数体换成签名，再确认任务仍无歧义。有没有写**模型自己会做对**的内容（TDD 流程、常规 API 用法、复述 spec / design）？移除 |
 | **机械核对** | 每个 Consumes 引用的 Task 编号存在；同层任务修改的文件无交集（取各任务产出列出的文件 + 任务描述点名的文件）；依赖图无环。三项都机械可验，自己 grep / 对照跑一遍，不靠判断 |

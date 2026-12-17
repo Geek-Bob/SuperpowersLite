@@ -71,6 +71,7 @@ flowchart TD
     G1 -->|"Few tasks, detailed plan"| NAT["This session implements<br/>(cheapest)"]
     SDD --> GATE{"Review"}
     NAT --> GATE
+    BD -->|"if the deliverable has code"| GATE
     GATE --> FIN["Wrap up"]
 ```
 
@@ -141,8 +142,8 @@ Every adoption and rejection of an upstream difference records its reason — ot
 | Item | Number |
 |------|--------|
 | Skills | **13** (upstream 15) |
-| Largest skill file | **14,764 bytes** — Lite's own red line is 16 KB (16,000 bytes); Claude Code truncates re-attached skills at 20,000 after compaction, so the red line keeps a 20% margin |
-| Replies you send, full Architectural run | **4–5** (one approval each for spec / design / plan; a complex new product adds the blueprint approval and method choice. Lite's own older section-by-section approval took 8–10. **This is Lite before vs after** — upstream v7.0.2 also approves the design in one go, so it is not a difference vs upstream) |
+| Largest skill file | **14,947 bytes** — Lite's own red line is 16 KB (16,000 bytes); Claude Code truncates re-attached skills at 20,000 after compaction, so the red line keeps a 20% margin |
+| Replies you send, full Architectural run | **5–6** (without a blueprint: method choice, spec approval, approach choice, design approval, plan approval + execution-mode choice; a blueprint adds one more approval; approach choice can be skipped when there is only one reasonable path. Lite's own older section-by-section approval took 8–10. **This is Lite before vs after** — upstream v7.0.2 also approves the design in one go, so it is not a difference vs upstream) |
 | Helper scripts | **0** — context blocking by rules (pointer dispatch + subagents run git diff themselves) |
 
 **Changing this repo?** This is a skills repository: no build, no runtime code, and no automated tests (there is no `npm test` here). After any change, manually re-check the affected rules and references.
@@ -188,7 +189,9 @@ rm -rf "$SP/$VER/skills/writing-skills" \
        "$SP/$VER/skills/diagnosing-superpowers" \
        "$SP/$VER/skills/brainstorming/scripts" \
        "$SP/$VER/skills/brainstorming/visual-companion.md" \
+       "$SP/$VER/skills/brainstorming/builder-check-prompt.md" \
        "$SP/$VER/skills/subagent-driven-development/scripts" \
+       "$SP/$VER/skills/subagent-driven-development/references" \
        "$SP/$VER/skills/subagent-driven-development/task-reviewer-prompt.md" \
        "$SP/$VER/skills/subagent-driven-development/re-review-prompt.md" \
        "$SP/$VER/skills/executing-plans/scripts" \
@@ -206,6 +209,8 @@ grep -q "Spike" "$SP/$VER/skills/using-superpowers/SKILL.md" \
   && ls "$SP/$VER/skills/executing-plans/SKILL.md" \
   && [ ! -e "$SP/$VER/skills/writing-skills" ] \
   && [ ! -e "$SP/$VER/skills/brainstorming/scripts" ] \
+  && [ ! -e "$SP/$VER/skills/brainstorming/builder-check-prompt.md" ] \
+  && [ ! -e "$SP/$VER/skills/subagent-driven-development/references" ] \
   && echo "install verified"
 ```
 
@@ -221,10 +226,10 @@ grep -q "Spike" "$SP/$VER/skills/using-superpowers/SKILL.md" \
 | Mechanism | Upstream since | Note |
 |-----------|---------------|------|
 | Plans record decisions, not code transcripts | v6.4.2 | Lite built this at fork time. **Lite is stricter** — upstream steps still permit signatures + algorithm bodies; a Lite task has no steps: contract signatures live in Produces, acceptance criteria carry the deliverable state |
-| Interfaces / Produces / Consumes blocks | already in v7.0.2 | Both have them. Lite uses them to layer automatically; upstream has the blocks but forbids parallelism |
-| Three-tier effort triage | v7.0.0 | Lite built it before the fork; upstream reached the same place six months later |
+| Interfaces / Produces / Consumes blocks | v6.0.0 | Both have them. Lite uses them to layer automatically; upstream has the blocks but forbids parallelism |
+| Three-tier effort triage | v6.3.0 | Lite built it before the fork; upstream reached the same place independently |
 | One self-review round + both orphan reviewer templates deleted | v6.4.2 / v7.0.0 | Same direction. Lite arrived independently on 2026-09-30; both templates deleted |
-| Proportion self-review · "exactly one reasonable implementation" task criterion | v7.0.2 | **Lite adopted these from upstream** (2026-12-07) — tracking runs both ways |
+| Proportion self-review · "exactly one reasonable implementation" task criterion | v6.4.2 | **Lite adopted these from upstream** (2026-12-07) — tracking runs both ways |
 
 </details>
 
