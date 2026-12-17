@@ -134,7 +134,7 @@ Every adoption and rejection of an upstream difference records its reason — ot
 </details>
 
 <details>
-<summary><b>🧪 Subtraction and mechanical guards (for contributors)</b></summary>
+<summary><b>🧪 Subtraction and upkeep (for contributors)</b></summary>
 
 | Item | Number |
 |------|--------|
@@ -142,13 +142,12 @@ Every adoption and rejection of an upstream difference records its reason — ot
 | Largest skill file | **14,764 bytes** — Lite's own red line is 16 KB (16,000 bytes); Claude Code truncates re-attached skills at 20,000 after compaction, so the red line keeps a 20% margin |
 | Replies you send, full Architectural run | **4–5** (one approval each for spec / design / plan; a complex new product adds the blueprint approval and method choice. Lite's own older section-by-section approval took 8–10. **This is Lite before vs after** — upstream v7.0.2 also approves the design in one go, so it is not a difference vs upstream) |
 | Helper scripts | **0** — context blocking by rules (pointer dispatch + subagents run git diff themselves) |
-| Mechanical assertions | `bash tests/smoke.sh`, **8 categories, 93 assertions** |
 
-**Changing this repo?** The only verification command is `bash tests/smoke.sh` (pure file assertions, zero dependencies, exit 1 on failure). There is no `npm test` here — this is a skills repository: no build, no runtime code.
+**Changing this repo?** This is a skills repository: no build, no runtime code, and no automated tests (there is no `npm test` here). After any change, manually re-check the affected rules and references.
 
 Before a release, check every factual statement in `CLAUDE.md` and both READMEs (version lines, byte counts, skill inventory and responsibilities, difference table, ledger policy) — rule: hard constraint 4 in `CLAUDE.md`.
 
-**smoke guards what a human reader cannot see**: valid frontmatter / file references exist / skill references resolve / language layering / test scenarios out of `skills/` / **cross-file control-flow consistency** (contradictions / layer responsibility / pollution) / **version string consistent in seven places** / **no skill file over 16 KB**. Cross-file consistency and the version string come from real failures — a review-gate ordering contradiction once let code review be skipped entirely in silence (the two rules were never read together, so no human would catch it), and a release once missed a version sync. 16 KB is Lite's own red line: the platform truncates at 20,000, so it keeps a 20% margin. Every assertion is **negative-verified**: first confirm it catches the old text. An assertion that cannot fail is not an assertion.
+**Red lines**: no skill file over 16 KB (the platform truncates at 20,000, leaving a 20% margin); the comparison layer and test fixtures stay English (list: hard constraint 1 in `CLAUDE.md`). Check manually before a release.
 
 Other cost ceilings held by rules: a **hard parallelism cap of 20** (a deterministic limit beats prose persuasion) and the **`FIX_BASE..HEAD` scoped diff** (post-fix verification looks only at that window, never re-reviewing the whole branch).
 
