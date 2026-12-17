@@ -91,14 +91,16 @@ Measured against **upstream v7.0.2** (2026-11-03), not the fork point. Every row
 | # | Official v7.0.2 | Lite |
 |:--:|-----------------|------|
 | ⚡ | Parallel implementer dispatch is forbidden | Same-layer parallel, cross-layer serial (hard cap 20) |
-| 👀 | A reviewer per task + up to 5 fix rounds (a stronger model on rounds 4–5); both review sides run regardless of deliverable | Task-level self-review only; one overall round at the end + item-by-item verification; code side only when the deliverable has executable code |
+| 👀 | A reviewer per task + up to 5 fix rounds (a stronger model on rounds 4–5) | Task-level self-review only; one overall round at the end + item-by-item verification |
+| 🚦 | Both review sides run regardless of deliverable | Routed by deliverable: requirement side always, code side only when there is executable code |
 | 🧪 | TDD only if the plan says so | TDD skill loading enforced, Red → Green → Refactor |
 | 💾 | Progress lives in a temp dir; `git clean -fdx` wipes it | Ticked in the git-tracked plan file, the single persistent source of truth |
 | 🔧 | Fixes reuse the same implementer (rounds 1–3) | A new implementer + original task context + the finding list, fixed in one pass |
 | 🏗️ | Review checklist stops at the architecture level | Adds file-level checks: file responsibility / testability / structure compliance / bloat |
-| 🎨 | English; a browser tab for mockups, which needs a node service running | Simplified Chinese (the comparison layer stays verbatim English so upstream updates apply); ASCII sketches + Mermaid + contract class diagrams, zero scripts |
+| 🎨 | A browser tab for mockups, which needs a node service running | ASCII sketches + Mermaid + contract class diagrams, zero scripts |
+| 🈶 | English | Simplified Chinese (the comparison layer stays verbatim English so upstream updates apply) |
 
-The full 9-row table and the places where upstream caught up: see [Deep dives](#-deep-dives).
+The five things upstream caught up on: see [Deep dives](#-deep-dives).
 
 ---
 
@@ -151,7 +153,7 @@ Before a release, check every factual statement in `CLAUDE.md` and both READMEs 
 
 Other cost ceilings held by rules: a **hard parallelism cap of 20** (a deterministic limit beats prose persuasion) and the **`FIX_BASE..HEAD` scoped diff** (post-fix verification looks only at that window, never re-reviewing the whole branch).
 
-**Skill inventory:** `using-superpowers` (the session-injected bootstrap), `brainstorming` (Architectural design), `writing-plans` (contracts + layering), `subagent-driven-development` (layered parallelism + routed gates), `executing-plans` (inline execution, zero scripts), `requesting-code-review` (Chinese + file-level checkpoints) are the rewritten layer; `test-driven-development` is a Chinese rewrite; the remaining 6 stay as upstream English so upstream updates apply directly. **The skills themselves are the authoritative source for workflow rules**; this README only points at them.
+**Skill inventory:** `using-superpowers` (the session-injected bootstrap), `brainstorming` (Architectural discovery and documents: blueprint when needed / spec / design), `writing-plans` (implementation plan and task contracts), `subagent-driven-development` (layered parallelism + routed gates), `executing-plans` (inline execution, zero scripts), `requesting-code-review` (Chinese + file-level checkpoints) are the rewritten layer; `test-driven-development` is a Chinese rewrite; the remaining 6 are the English comparison layer (English text + a few intentional differences; upstream updates can be applied as patches). **The skills themselves are the authoritative source for workflow rules**; this README only points at them.
 
 </details>
 
@@ -212,21 +214,7 @@ grep -q "Spike" "$SP/$VER/skills/using-superpowers/SKILL.md" \
 </details>
 
 <details>
-<summary><b>📋 Full 9-row difference table + five things upstream caught up on</b></summary>
-
-**Full difference table:**
-
-| # | Official v7.0.2 | Lite |
-|:--:|-----------------|------|
-| ⚡ | Parallel implementer dispatch is forbidden | Same-layer parallel, cross-layer serial (hard cap 20) |
-| 👀 | A reviewer per task + up to 5 fix rounds (a stronger model on rounds 4–5) | Task-level self-review only; one overall round at the end + item-by-item verification |
-| 🚦 | Both review sides run regardless of deliverable | Routed by deliverable: requirement side always, code side only when there is executable code |
-| 🧪 | TDD only if the plan says so | TDD skill loading enforced, Red → Green → Refactor |
-| 💾 | Progress lives in a temp dir; `git clean -fdx` wipes it | Ticked in the git-tracked plan file, the single persistent source of truth |
-| 🔧 | Fixes reuse the same implementer (rounds 1–3) | A new implementer + original task context + the finding list, fixed in one pass |
-| 🏗️ | Review checklist stops at the architecture level | Adds file-level checks: file responsibility / testability / structure compliance / bloat |
-| 🎨 | A browser tab for mockups, which needs a node service running | ASCII sketches + Mermaid + contract class diagrams, zero scripts |
-| 🈶 | English | Simplified Chinese (the comparison layer stays verbatim English so upstream updates apply) |
+<summary><b>📋 Five things upstream caught up on</b></summary>
 
 **Five things upstream caught up on — no longer Lite advantages.** Lite did them first; upstream later reached the same place independently. Continuing to count them as advantages would be inaccurate.
 
